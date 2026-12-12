@@ -30,6 +30,9 @@ Contents/x86_64-win/*.$$$
 # ── release 归档本体（上传到 GitHub Release，不进 git）──
 release/*.tar.gz
 
+# ── 隐私清理工作区（含 flatbuffers 源码包，不进 git）──
+.scrub/
+
 # ── 早期 C++ 实现（架构有误，已剔除；后续用 Rust 重构）──
 # 参数定义已提炼到 docs/PARAMETERS.md
 linux/
