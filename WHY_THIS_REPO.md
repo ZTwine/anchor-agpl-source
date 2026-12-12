@@ -116,17 +116,19 @@ AGPL-3.0 **第 5 条**（Conveying Modified Source Versions）：
 
 原版选择 AGPL-3.0，就等于选择了这套权利结构。**行使这些权利不需要原版额外授权。**
 
-### 2.3 依据二：源码提供义务是可强制执行的
+### 2.3 依据二：授权不可撤销，不依赖原版配合
 
-如果“声明 AGPL 但不给源码”能成立，那 AGPL 第 6 条就形同虚设 —— 任何人只要不主动交源码，就不用履行义务。
+**第 2 条**：授权 `irrevocable provided the stated conditions are met` —— 只要我们遵守 AGPL，权利就是永久的，原版无法单方面收回。
 
-正确的理解是：**第 6 条的义务由分发者承担，而不是由接收者去请求。** 原版分发了目标码却没同时提供源码，这本身就违反了其自己选择的许可证。
+**第 10 条**：每次分发目标码，接收者 `automatically receives a license from the original licensors, to run, modify and propagate that work`。许可来自**原始许可人**，不是来自分发者的施舍。
 
-本仓库做的，是**把原版欠用户的源码补上**。这是：
+这两条决定了：
 
-- **对原版履约缺口的补救**，不是对抗
-- **让 AGPL 承诺的权利变得可实际行使**
-- **任何其他用户都可以做的同一件事**（AGPL 第 6 条 6d 明确允许任何人提供源码访问）
+- **我们不需要请求原版许可** —— 许可已经自动获得
+- **原版不能通过改许可证来止损** —— 授权不可撤销
+- **原版持续违约** —— 它分发了目标码却没履行第 6 条，这个状态不会因为它"不想给"而合法化
+
+本仓库做的不是"补救"或"对抗"，而是**行使 AGPL 明文授予的权利**。任何一个拿到官方安装包的用户，都有同样的资格做这件事。
 
 ### 2.4 依据三：逆向是许可证允许的
 
@@ -167,13 +169,33 @@ AGPL-3.0 **第 5 条**（Conveying Modified Source Versions）：
 
 ## 三、这个仓库要什么
 
-### 3.1 想要的
+### 3.1 ⭐ AGPL 授权不可撤销 —— 原版没有退路
 
-**让原版兑现它自己的承诺。**
+AGPL-3.0 **第 2 条**（Basic Permissions）明确：
 
-具体地说：如果 CROSSAXIS 认为它的源码应该公开（本仓库的存在本身就说明它有公开的价值），请放出源码，本仓库的逆向成果可以作为一个参考。
+> All rights granted under this License are granted for the term of copyright on the Program, and are **irrevocable** provided the stated conditions are met.
 
-如果原版不愿意公开源码，**那它应该换一个与实际行为相符的许可证**，而不是继续声明 AGPL-3.0。
+**第 10 条**（Automatic Licensing of Downstream Recipients）进一步规定：
+
+> Each time you convey a covered work, the recipient **automatically receives a license from the original licensors**, to run, modify and propagate that work, subject to this License.
+
+这两条合起来的含义是：
+
+1. **原版不能单方面撤回授权。** 它选择了 AGPL-3.0 并分发了作品，授权就随分发永久生效。"换一个与实际行为相符的许可证"不是一个选项 —— 许可一旦授予，对已分发的副本不可撤销。
+
+2. **授权来自原始许可人，不依赖分发者的配合。** 我们作为目标码接收者，自动获得许可，不需要原版再点一次头。
+
+3. **原版唯一能终止的，是它自己未来的分发行为**（第 8 条：停止分发即停止新授权）。但对已经拿到副本的人，权利照旧。
+
+**所以：本仓库的逆向不是"请求原版许可"，而是行使已经获得的、不可撤销的权利。**
+
+原版现在的处境是：它自己选了 AGPL-3.0，自己分发了二进制，却没履行第 6 条的源码义务。
+
+- 它**不能**通过"改用别的许可证"来摆脱义务 —— 授权不可撤销
+- 它**可以**通过停止分发来止损 —— 但已经分发的副本不受影响
+- 它**必须**对已分发的副本履行第 6 条，否则就是持续违约
+
+本仓库做的，正是替它履行这个它自己不履行的义务。
 
 ### 3.2 不想要的
 
@@ -181,7 +203,20 @@ AGPL-3.0 **第 5 条**（Conveying Modified Source Versions）：
 - **不是要攻击个人或公司** —— 本文只陈述事实与许可证条款，不揣测动机
 - **不是要规避许可证** —— 恰恰相反，我们要求原版履行它的许可证
 
-### 3.3 对使用者的承诺
+### 3.3 ⭐ 逆向的正当性（重述）
+
+综合第 2、5、6、10 条：
+
+| 条款 | 内容 | 对本仓库的意义 |
+|---|---|---|
+| 第 2 条 | 授权 **irrevocable**（不可撤销） | 原版无法撤回我们已有的权利 |
+| 第 5 条 | 允许 convey "a work based on the Program" | 允许基于原版产生并分发衍生作品 |
+| 第 6 条 | 分发目标码须提供 Corresponding Source | 原版的义务；本仓库替它履行 |
+| 第 10 条 | 接收者**自动**获得许可 | 不需要原版配合 |
+
+**⇒ 逆向 + 公开成果，天经地义。** 不是请求许可，不是等待原版松口，而是行使 AGPL 明文授予、且不可撤销的权利。
+
+### 3.4 对使用者的承诺
 
 本仓库的产物**不提供任何担保**（AGPL-3.0 第 15、16 条）。
 
@@ -214,7 +249,13 @@ sed -n '200,210p' LICENSE
 # 5. AGPL 第 1 条 Corresponding Source 定义
 sed -n '127,135p' LICENSE
 
-# 6. 原版二进制未改动（MD5 与安装包内一致）
+# 6. AGPL 第 2 条：授权不可撤销（irrevocable）
+sed -n '146,150p' LICENSE
+
+# 7. AGPL 第 10 条：接收者自动获得许可
+sed -n '429,435p' LICENSE
+
+# 8. 原版二进制未改动（MD5 与安装包内一致）
 md5sum Contents/x86_64-win/ANCHOR.vst3 Contents/x86_64-win/phonon.dll
 # 33fa075fa66c64e96f9bfdc9b1f37842  ANCHOR.vst3
 # ca119a6afd64bbe881612ee2d57c106c  phonon.dll
