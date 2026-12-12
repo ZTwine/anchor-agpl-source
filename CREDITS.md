@@ -13,9 +13,9 @@
 
 | 模型 | 参与阶段 |
 |---|---|
-| **MiniMax** (M2 / M3 / M3.1 / M4) | 核心 DSP 链路逆向（`processBlock` / `audioCallback` / 立体声路径）、参数快照字节级映射、验证轮复核 |
-| **GLM** (4.5 / 5.3) | 批量函数导出、录制与预设子系统发现、混响/计量系统判定 |
-| **DeepSeek** (V3 / R1 / Harness) | 编排与交叉验证、文档结构化、修正记录整理 |
+| **MiniMax** (M3.1 / M4) | 核心 DSP 链路逆向（`processBlock` / `audioCallback` / 立体声路径）、参数快照字节级映射、验证轮复核 |
+| **GLM** (5.3) | 批量函数导出、录制与预设子系统发现、混响/计量系统判定 |
+| **DeepSeek** (V4.1) | 编排与交叉验证、文档结构化、修正记录整理 |
 
 **关于署名**：这些是 AI 模型服务，**没有 GitHub 账号**，
 因此无法通过 commit author 进入 GitHub 的 Contributors 图谱。
