@@ -1,0 +1,20 @@
+# ── IDA Pro 数据库走 GitHub Release 分发，不进 git（见 .gitignore）──
+
+# ── 原版二进制 ──
+*.exe    filter=lfs diff=lfs merge=lfs -text
+*.dll    filter=lfs diff=lfs merge=lfs -text
+*.so     filter=lfs diff=lfs merge=lfs -text
+*.sofa   filter=lfs diff=lfs merge=lfs -text
+Contents/x86_64-win/ANCHOR.vst3 filter=lfs diff=lfs merge=lfs -text
+
+# ── 文本统一 LF ──
+*.md     text eol=lf
+*.cpp    text eol=lf
+*.h      text eol=lf
+*.c      text eol=lf
+*.py     text eol=lf
+*.json   text eol=lf
+*.cmake  text eol=lf
+CMakeLists.txt text eol=lf
+*.sh     text eol=lf
+*.crossaxismotion text eol=lf

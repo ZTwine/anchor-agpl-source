@@ -1,0 +1,584 @@
+# 发现日志
+
+记录**每个结论是怎么推出来的**，以及**哪些假设被推翻过**。
+
+> 为什么要有这个文件：逆向过程中最大的风险不是"没挖到"，而是**挖错了还自信满满**。
+> 今天已经推翻自己 3 次，每次都是靠汇编或实测才发现。记下来，避免重复踩。
+
+---
+
+## 记录格式
+
+每条记录包含：
+
+| 字段 | 说明 |
+|---|---|
+| **结论** | 最终确认的事实 |
+| **证据等级** | ⭐⭐⭐ 汇编/实测 / ⭐⭐ 伪代码+交叉验证 / ⭐ 伪代码单点 |
+| **推导过程** | 怎么得到的 |
+| **推翻的旧假设** | 之前错在哪（如果有） |
+
+---
+
+## 2026-12-03 ~ 04：整体架构
+
+### D-001 插件身份 ⭐⭐⭐
+
+| 项 | 值 |
+|---|---|
+| 名称 | ANCHOR |
+| 厂商 | CROSSAXIS |
+| 版本 | 1.0.0 |
+| VST3 SDK | **"VST 3.8.0"** |
+| 分类 | `Fx\|Spatial` |
+| 内部代号 | `WONDRIFT` |
+
+**推导**：
+1. `sub_180019370`（metadata 注册）里的字符串常量
+2. 编译产物 `moduleinfo.json` 对比
+3. 二进制里 `kVstVersionString` = `"VST 3.8.0"`
+
+**关键判断**：`"VST 3.8.0"` 说明用的是 **JUCE 9.0.4 自带的 VST3 SDK**，
+不是独立 SDK 3.8.1（那个会输出 `"VST 3.8.1"`）。
+
+---
+
+### D-002 ParamID 算法 ⭐⭐⭐
+
+**结论**：
+```cpp
+ParamID = (uint32) String::hashCode() & 0x7FFFFFFF
+hashCode: result = 31 * result + charCode   (uint32 回绕)
+```
+
+**证据链**：
+1. **JUCE 源码**：`convertJuceParameterId()` 里 `hash &= 0x7fffffff`
+2. **JUCE 源码**：`HashGenerator<uint32>::multiplier = 31`
+3. **原版汇编**：`sub_180041340` 第 13 行 `imul edi, 1Fh` = **×31**
+4. **原版汇编**：`sub_18005D1D0` 里 `a2 != 0` 时 `& 0x7FFFFFFF`
+5. **实测**：45 个参数全部匹配
+
+**⚠️ 推翻的旧假设**：
+- 一开始以为 ParamID 是 `paramIndex`（因为 `getVSTParamIDForIndex` 的字面意思）
+- 实际上有 `#if JUCE_FORCE_USE_LEGACY_PARAM_IDS` 分支，默认走 hashCode
+
+**教训**：函数名会骗人，必须看宏定义和实际分支。
+
+---
+
+### D-003 参数表：45 个，顺序交错 ⭐⭐⭐
+
+**结论**：45 个参数，注册顺序**不是按类型分组**，而是按功能交错。
+
+**推导**：
+1. 从 `sub_1801AA310` 逐行提取 `sub_1801A7D60`（float）/`81F0`（bool）/`8440`（choice）调用
+2. 两个循环点：行 268（`startX/Y/Z`+`endX/Y/Z`，6 个）、行 409（`centerX/Y/Z`，3 个）
+3. 38 个静态调用 - 2 个循环点 + 6 + 3 = **45**
+
+**⚠️ 推翻的旧假设**：
+- 我的第一版实现按"17 float → 9 位置 → 9 bool → 10 choice"分组
+- 实际是 `wet, bypass, output, azimuth, elevation, sourceDistance, motion, ...`
+- 修正后实测：**顺序错误 0 / 45**
+
+**为什么重要**：宿主自动化映射、预设文件里的索引引用都依赖顺序。
+
+---
+
+## 2026-12-04：DSP 数学
+
+### D-004 `sub_1801A8B30` 不是球坐标转换 ⭐⭐⭐
+
+**结论**：它是 `clamp3(x, -50, 50)` + NaN 保护（NaN → **-50**，不是 0）。
+
+**证据**：完整反编译只有三段相同的钳位逻辑：
+```c
+float x = in[i];
+if (fdclass(x) > 0) x = -50.0f;       // NaN/Inf → 下限
+x = clamp(x, -50.0f, 50.0f);
+out[i] = x;
+```
+
+**⚠️ 推翻的旧假设**：
+- 函数名 / 我最初的命名：`spherical_to_cartesian`
+- 如果按"球坐标转换"去实现，**音源定位会完全错**
+
+**教训**：**函数名是我起的，不是原版的**。必须看实现。
+
+---
+
+### D-005 `v44/v45/v46` 是 Z/Y/X，不是 X/Y/Z ⭐⭐⭐
+
+**结论**：
+| 变量 | 分量 | 源偏移 |
+|---|---|---|
+| `v46` | **X** | `a1+41368` |
+| `v45` | **Y** | `a1+41372` |
+| `v44` | **Z** | `a1+41376` |
+
+**证据**（`sub_180409310` 第 365-369 行）：
+```c
+v44 = inv * *(float*)(a1 + 41376);   // 最后一个是 Z
+v45 = inv * *(float*)(a1 + 41372);   // 中间是 Y
+v46 = inv * *(float*)(a1 + 41368);   // 第一个是 X
+```
+
+**⚠️ 推翻的旧假设**：
+- 直觉认为 `v44` 是第一个分量（X）
+- 实际上**变量编号与分量顺序相反**
+
+**教训**：Hex-Rays 的变量编号是按**寄存器分配顺序**，不是语义顺序。
+
+---
+
+### D-006 空气吸收的 `log1p×6` 技巧 ⭐⭐⭐
+
+**结论**：ANCHOR 不传真实距离给 `iplAirAbsorptionCalculate`，而是传：
+```c
+fakeDist = log1pf(fmaxf(d - 1.0f, 0.0f)) * 6.0f;
+```
+
+**推导**：
+1. `sub_180409310` 第 387 行：`v48 = log1pf(fmaxf(d - 1.0, 0.0))`
+2. 第 394 行：`*(float*)&v117 = -(v48 * 6.0)` —— 构造假听者位置
+3. 第 395-400 行：调 `iplAirAbsorptionCalculate(ctx, src, listener, model, out)`
+
+**为什么这么做**：Steam Audio 4.x 公式是 `exp(-coeff * distance)`，
+用真实距离高频衰减过猛（d=10 只剩 0.83）。用 `log1p×6` 得到对数衰减。
+
+**实测验证**（`build-phonon/test-phonon-smoke`）：
+
+| d | fakeDist | band2（高频） |
+|---|---|---|
+| 1 | 0.000 | 1.000000 |
+| 5 | 9.657 | 0.838827 |
+| 10 | 13.816 | 0.777678 |
+| 100 | 27.631 | 0.604784 |
+
+与理论公式 `exp(-0.0182 * fakeDist)` **完全吻合**。
+
+---
+
+### D-007 距离律两段式 ⭐⭐⭐
+
+**结论**：
+```c
+d >= 1.0f : powf(d, -0.30000001f)
+d <  1.0f : (1.0f - d) * 0.22f + 1.0f
+```
+
+**证据**：`sub_180409310` 第 383-385 行，常量精确匹配。
+
+---
+
+### D-008 立体声 ±8° 与 extent 不对称 ⭐⭐⭐
+
+**结论**：
+```c
+v63 = ((azimuth * 40.0f) + 8.0f) * M_PI / 180.0f;
+// 左声道：Y += extent * 0.45，旋转 -v63
+// 右声道：Y -= extent * 0.25，旋转 +v63
+```
+
+**证据**：`sub_180409310` 第 488/494/520 行。
+
+**关键不对称**：`0.45` vs `0.25`，符号相反 —— 故意的，让左右声道不脱节。
+
+---
+
+### D-009 状态格式：JUCE 标准流程 ⭐⭐⭐
+
+**结论**：
+```
+[magic 0x21324356][len = total-9][XML][\0]
+```
+
+**证据**（`sub_18005D410` 汇编）：
+```
+mov edx, 21324356h  → 写 magic
+xor edx, edx        → 写长度占位
+call sub_180051DF0  → 写 XML
+call sub_180050A90(.., 0) → 写 \0
+mov ecx, [rdi+8] / sub ecx, 9 / mov [rax+4], ecx → 回填长度
+```
+
+**XML 头**：`<?xml version="1.0" encoding="UTF-8"?> `（**末尾有空格**）
+
+**保存端写 21 个键，读取端读 60+ 个** —— 因为要兼容历史版本。
+
+---
+
+### D-010 ⭐ 空间宏远比我实现的复杂 ⭐⭐⭐
+
+**结论**：`sub_180408B30`（203 行）是一个完整的**分数延迟 + 全通滤波 + 双声道矩阵**，
+不是我最初写的"三条梳状延迟简单叠加"。
+
+**完整结构**：
+
+```c
+// 环形缓冲：2 × 16384（左 + 右，原版 +0x10000 字节偏移）
+// 三条延迟线，每条独立一阶低通平滑
+for (每条延迟线 i = 0..2) {
+    // ① 延迟值平滑
+    delayL[i] = (target[i] - delayL[i]) * smooth + delayL[i];
+    delayL[i] = clamp(delayL[i], 1.0f, 16382.0f);
+
+    // ② 分数延迟 + 线性插值
+    int d = (writePos - (int)delayL[i]) & 0x3FFF;
+    float frac = delayL[i] - (int)delayL[i];
+    float interp = frac * ring[(d-1) & 0x3FFF] + (1-frac) * ring[d];
+
+    // ③ 一阶全通
+    apStateL[i] = (interp - apStateL[i]) * coeff + apStateL[i];
+    if (fabs(apStateL[i]) < 1e-20f) apStateL[i] = 0.0f;   // denormal 保护
+
+    outL += coeff * apStateL[i];
+}
+// 左右独立两组，共享 writePos
+// 输出 = 反射 + 原始输入
+```
+
+**⚠️ 推翻的旧假设**（我的第一版实现，6 处错）：
+
+| 项 | 我的实现 | 原版 |
+|---|---|---|
+| 延迟线数量 | 3（单声道） | **3 左 + 3 右** |
+| 延迟读取 | 整数索引 | **分数延迟 + 线性插值** |
+| 延迟平滑 | 无 | **一阶低通** |
+| 滤波器 | 无 | **一阶全通** |
+| 立体声 | 共用 | **左右独立** |
+| denormal 保护 | 无 | **有（<1e-20 置零）** |
+| 干声 | `input * bandAtten[0]` | **直接加原始 `input`** |
+
+**为什么重要**：这是插件最独特的 DSP，错了整个空间感就不对。
+
+**已修正**：`SpaceMacro.cpp`（早期 C++ 实现，已剔除） 已按原版重写。
+
+---
+
+### D-011 参数快照的 33 项映射 ⭐⭐
+
+**结论**：350 个 float 里，33 项能精确对应到宿主参数。
+
+**推导**：
+1. 从 `sub_1801A6DE0`（构造函数）提取三张参数指针表
+2. 从 `sub_1801ABC20`（process）提取 138 条 `Src[...] = ...` 写入
+3. 交叉匹配
+
+**参数指针表**：
+- `off_180448010`（14 个）→ `a1+4592 + n*8`
+- `off_180448080`（24 个）→ `a1+54448 + n*8`
+- 单独命名 10 个
+
+**详见**：`pseudocode/SNAPSHOT_BYTE_MAP.md`
+
+---
+
+### D-012 ⭐ 距离律缺了钳位（实测发现）⭐⭐⭐
+
+**结论**：原版先把距离钳位到 **[0.35, 86.61]**，再做两段式衰减。
+
+**证据**：汇编 `0x1804098F8`：
+```
+comiss xmm6, xmm0
+cmovbe rcx, rax      ; min(max(d, 0.35), 86.61)
+```
+常量：`0x180449C78` = 0.349999994，`0x180449CB4` = 86.6100006
+
+**⚠️ 推翻的旧假设**：我的实现直接用原始距离，**没有钳位**。
+影响：`d < 0.35` 时会算出 >1.0 的增益（`(1-0.1)*0.22+1 = 1.198`），
+原版会钳到 0.35 → `1.143`。
+
+---
+
+### D-013 ⭐ 空气吸收系数不在二进制里 ⭐⭐⭐
+
+**结论**：`0.0002 / 0.0017 / 0.0182` 这三个系数**在 ANCHOR.vst3 里不存在**（全库字节搜索 0 hits）。
+
+**它们在 `phonon.dll` 里**。ANCHOR 只是调用 `iplAirAbsorptionCalculate`，
+用 context 默认模型。
+
+**⚠️ 推翻的旧假设**：我写了 `exp(-coeff*fakeDist)` 的 fallback 公式 ——
+那是**自造的近似**，不等于原版行为。
+
+**正确做法**：必须走 phonon 的 `iplAirAbsorptionCalculate`，
+几何构造 `source={0,0,0}`、`listener={0,-fakeDist,0}`。
+
+---
+
+### D-014 ⭐ 空间宏的 NaN 处理（细节）⭐⭐⭐
+
+**结论**：原版**只对 NaN 置 0**，`±Inf` 走 clamp 分支。
+
+```c
+if (std::isnan(s))  s = 0.0f;      // 只有 NaN
+else                s = std::clamp(s, 0.0f, 1.0f);   // +Inf → 1.0
+```
+
+**⚠️ 推翻的旧假设**：我用 `!std::isfinite()` → 把 `+Inf` 也变成 0，
+原版会 clamp 到 **1.0**。
+
+---
+
+### D-015 ⭐ 梳状滤波器 7 处结构错误（最严重）⭐⭐⭐
+
+**结论**：`sub_180408B30` 是一个**双缓冲 + 线性插值 + 一阶反馈 + additive 混合**的结构，
+我的第一版有 7 处根本性错误。
+
+| # | 项 | 我的实现 | 原版 |
+|---|---|---|---|
+| 1 | 延迟读取 | 整点索引 | **线性插值** |
+| 2 | 反馈回路 | 无 | **一阶 IIR** |
+| 3 | 缓冲 | 单一 ring | **干路 + 湿路两组** |
+| 4 | bandAtten 平滑 | 无 | **一阶 IIR** |
+| 5 | 混合 | `input*atten + refl` | **`out = in + Σrefl`**（additive） |
+| 6 | denormal 保护 | 无 | **`< 9.9999997e-21 → 0`** |
+| 7 | 声道 | 每声道独立 | **立体声共享 ring** |
+
+**状态结构**（汇编确认）：
+```
+a1+0x00  float* ring       16384 × 2 = 128 KB
+a1+0x08  float state[6]    左/右 × 3 条延迟线的反馈
+a1+0x20  float bandAtten[3] 平滑后
+a1+0x2C  int   writePos
+a1+0x30  double sampleRate
+a1+0x38  float smoothing = 1 - exp(-1/(sr*0.025))
+```
+
+**已整体重写**：`SpaceMacro.cpp`（早期 C++ 实现，已剔除）
+
+---
+
+### D-016 ⭐ 运动模型的 float/double 精度差异 ⭐⭐⭐
+
+**结论**：三处精度差异，虽然数值上接近但 bit-exact 不同。
+
+| # | 项 | 我的实现 | 原版 |
+|---|---|---|---|
+| 1 | `clamp(scale, 0.1, 3.0)` 的 NaN | 返回 NaN | **返回 0.1**（`cmovg`） |
+| 2 | Spiral/Helix 角度 | `*2π` | **`*360.0*π/180.0`** |
+| 3 | FigureEight 旋转 / tail transform | `std::sin`（double） | **`sinf`（float）** |
+
+**已修正**。
+
+---
+
+### D-017 ⭐ `dspVersion` = int 10（不是 bool）⭐⭐⭐
+
+**结论**：`getStateInformation` 里 `sub_1800324D0(Block, 10)` → 写 **int 10**。
+
+**读取端门控**：`cmp eax, 0Ah / jl` → `<10` 走 legacy，`>=10` 走 modern。
+
+**⚠️ 推翻的旧假设**：我之前以为 `dspVersion` 来自 `a1+54361`（那是 `legacyIntensity`）。
+
+---
+
+### D-018 ⭐ 五个 bool 的真实身份（汇编确认）⭐⭐⭐
+
+| 偏移 | 十进制 | 身份 | 默认 |
+|---|---|---|---|
+| `0xD459` | 54361 | **`legacyIntensity`** | 0 |
+| `0xD45A` | 54362 | **`language`** | 0（=zh） |
+| `0xD45B` | 54363 | **`spatialV4`** | 1 |
+| `0xD45C` | 54364 | **`spatialV5`** | 1 |
+| `0xD45D` | 54365 | **`syncMigrated`** | 0 |
+
+**交叉验证**：`sub_1801A8F00`（resetToDefaults）里
+```c
+*(u8*)(a1 + 54363) = 1;   // spatialV4
+*(u8*)(a1 + 54364) = 1;   // spatialV5
+*(u8*)(a1 + 54365) = 0;   // syncMigrated
+```
+
+**⚠️ 推翻的旧假设**：`STATE_FORMAT_FINAL.md` 初版把 `dspVersion`/`spatialV5`/`spatialV4`
+的偏移全搞错了（因为伪代码把偏移优化掉了，只看伪代码会误判）。
+
+---
+
+### D-019 ⭐⭐⭐ XML 属性名带 `base64:` 前缀
+
+**结论**：`ValueTree → XmlElement` 转换时，**有 binary data 的属性**会被：
+1. 值 → Base64 编码
+2. **属性名加 `base64:` 前缀**
+
+**证据**（`sub_180037DB0`，142 行，第 43-59 行）：
+```c
+if (v6 != nullptr) {                          // 有 binary data
+    v8  = sub_18004E990(v6, v24);             // Base64 编码
+    sub_18002DC60(&v25, "base64:", -1);       // 构造前缀
+    v27 = *sub_180034E60(&v25, v3);           // "base64:" + 属性名
+    sub_18003F6C0(v11, &v26, &v27);           // 插入有序集
+}
+sub_18004CC20(a2, &v26, v9);                  // set(newName, base64值)
+```
+
+**后果**：XML 里会看到
+```xml
+<WONDRIFT base64:dspVersion="CgAAAA" base64:motionPhase="...">
+```
+
+### ⚠️ 后续澄清（D-019 修正）
+
+**`base64:` 只对 `var(MemoryBlock)` 生效。**
+
+JUCE 源码 `juce_NamedValueSet.cpp:255`：
+```cpp
+if (auto* mb = i.value.getBinaryData())      // 只有 MemoryBlock
+    xml.setAttribute("base64:" + name, mb->toBase64Encoding());
+else
+    xml.setAttribute(name, value.toString());   // 明文
+```
+
+原版汇编 `sub_180037DB0` 第 16 行 `mov rdx, [rax+48h]` = `var::getBinaryData()`。
+
+**ANCHOR 存的都是 int/double/string/bool，没有 MemoryBlock** → **全部明文**。
+
+**实测验证**：我编译的插件 dump 出
+```xml
+<WONDRIFT dspVersion="10" ...><PARAM id="autoGain" value="1.0"/>...</WONDRIFT>
+```
+`base64:` 未出现 ✅ 与原版一致。
+
+→ **这条不是风险点，是过度解读。** 保留记录以说明推导过程。
+
+---
+
+### D-020 ⭐⭐⭐ XML 根元素 = `<WONDRIFT>`
+
+**结论**：根节点名是 `WONDRIFT`，不是空串。
+
+**证据链**：
+1. `sub_1801A6DE0` 行 `0x1801A6FC4`：`sub_18002FF20(&var, "WONDRIFT")`
+2. `sub_1801A2310` 行 102：`ValueTree::createNew("WONDRIFT")`
+3. `sub_1801A2310` 行 30-36：APVTS 常量 `"PARAM"` / `"value"` / `"id"`
+
+**这解决了之前的矛盾**（保存端像是空串 vs 读取端要求 `WONDRIFT`）。
+
+---
+
+### D-021 ⭐⭐ get/set 偏移不对称
+
+**结论**：`motionTravel` 和 `motionDirectionPhase` 的 get/set 用**不同偏移**。
+
+| 键 | get 读 | set 写 |
+|---|---|---|
+| `motionTravel` | `0xBF0C` | `0xD424` |
+| `motionDirectionPhase` | `0xBF08` | `0xD428` |
+| `motionPhase` | `0xCBDC` | **从不写** |
+
+**镜像代码**（`sub_1801ABC20` 第 642-643 行）：
+```c
+_InterlockedExchange((int*)(a1 + 0xD424), *(int*)(a1 + 0xBF0C));
+_InterlockedExchange((int*)(a1 + 0xD428), *(int*)(a1 + 0xBF08));
+```
+
+**后果**：`processBlock` 之后立即 set+get，会**丢一次更新**（1 块延迟）。
+
+**`motionPhase` 的跨键依赖**：它的值被复用为 `motionTravel` 的缺省值（`0x1801AF249`），
+再 clamp 到 `[0.0, 2.0]`。
+
+---
+
+### D-022 ⭐⭐⭐ `IPLHrtfSettings.volume` 必须设 1.0（否则完全静音）
+
+**结论**：`IPLHrtfSettings{}` 值初始化会把 `volume` 设成 0.0，
+Steam Audio 内部把 volume 当 **dB** 处理 → `dBToGain(-90) = 0` → **HRTF 全零 → 插件静音**。
+
+**证据**（分层诊断）：
+```
+[DIAG-MHRIR]     mHRIR[0][0] peak = 0.722609   ← SOFAHRTFMap 正常
+[DIAG-AVS-IN]    volume = -90.0  peak = 0.722609
+[DIAG-AVS-SCALE] gain = 0.000000000e+00         ← ⭐ 乘 0
+[DIAG-AVS-OUT]   peak = 0.000000                ← HRTF 清零
+```
+
+**为什么隐蔽**：
+- `iplHRTFCreate` 返回 `IPL_STATUS_SUCCESS`
+- `hrtf` 指针非空
+- 文档说 volume 是 "correction factor"，但实现当 dB 用
+- **不报任何错误，只是输出 0**
+
+**修法**：`hs.volume = 1.0f;`
+
+**排查耗时**：约 1 小时。**详见** `pseudocode/PHONON_VOLUME_BUG.md`
+
+---
+
+### D-023 分层诊断法（方法论）
+
+**结论**：遇到"输出全零"类问题，用**峰值而非指针**做分层诊断。
+
+**为什么**：`signal ptr=0x7f763707b040` 与 `mHRIR[0][0]` 是同一地址，
+但内容已变（0.72 → 0.0）。只看指针会误判"数据没问题"。
+
+**诊断点**（按数据流）：
+```
+mysofa          → DataIR 峰值
+SOFAHRTFMap     → mHRIR[0][0] 峰值
+HRTFDatabase    → applyVolumeSettings 前后峰值   ← 本次定位点
+decompose       → FFT in/out 峰值
+BinauralEffect  → hrtfData 复数峰值
+```
+
+**技巧**：在**每个变换函数的前后**都打峰值，能精确定位归零的那一步。
+
+---
+
+## 待验证（下一批）
+
+| 项 | 方法 | 优先级 |
+|---|---|---|
+| DSP 常量精确位模式 | 子代理 `dsp-verify` | 高 |
+| `setStateInformation` 缺键默认值 | 子代理 `state-format` | 高 |
+| 梳状滤波器完整实现 | 反编译 `sub_180408B30` | 高 |
+| 自定义路径插值 | 反编译 `sub_180406690` | 中 |
+| UI 投影/拾取 | 已在 `agent.md` §7.0 | 低 |
+| `dspVersion` 实际数值 | 待挖 | 中 |
+
+---
+
+## 方法论总结
+
+### 什么时候必须看汇编
+
+| 情况 | 原因 |
+|---|---|
+| Hex-Rays 出现指针算术（`*(QWORD*)(a2+15)`） | 渲染歧义，字段边界可能错 |
+| 常量值影响正确性 | Hex-Rays 会四舍五入（`0.45` vs `0.44999999`） |
+| 变量编号与语义顺序不符 | 需要看寄存器分配 |
+| 涉及浮点位模式 | 必须读原始字节 |
+
+### 什么时候伪代码够用
+
+| 情况 | 原因 |
+|---|---|
+| 控制流（if/switch/循环） | Hex-Rays 还原得准确 |
+| 字符串常量 | 直接可读 |
+| 函数调用关系 | 直接可读 |
+| 整体算法结构 | 足够 |
+
+### 验证优先级
+
+1. **实测** > 汇编 > 伪代码
+2. 能用真实数据跑一遍的，一定跑（比如空气吸收的 `log1p×6`）
+3. 交叉验证：两个独立来源（如 JUCE 源码 + 原版汇编）都对上才算确认
+
+---
+
+## 被推翻的假设汇总
+
+| # | 旧假设 | 真相 | 发现方式 | 影响 |
+|---|---|---|---|---|
+| 1 | `sub_1801A8B30` = 球坐标转换 | `clamp3(x,-50,50)` | 完整反编译 | 音源定位全错 |
+| 2 | `v44/v45/v46` = X/Y/Z | **Z/Y/X** | 追溯源偏移 | 读伪代码必错 |
+| 3 | 参数按类型分组 | 交错注册 | 逐行数调用 | 宿主自动化对不上 |
+| 4 | ParamID = paramIndex | `hashCode() & 0x7FFFFFFF` | 看 JUCE 宏分支 | 预设全失效 |
+| 5 | `startZ = -3` 在后方 | **前方**（−Z 是前） | 坐标系确认 | 轨迹方向反了 |
+| 6 | `v153[13..15]` 是方向向量 | **源位置直角坐标** | 追溯 `clamp3` 调用 | 快照映射错 |
+| 7 | 空间宏 = 三条梳状延迟简单叠加 | **双缓冲 + 线性插值 + 反馈 + additive** | 汇编逐指令 | 空间感完全不对 |
+| 8 | 距离律直接用原始 d | **必须先钳位 [0.35, 86.61]** | 汇编 `cmovbe` | 近距离增益偏高 |
+| 9 | 空气吸收系数 0.0002/0.0017/0.0182 | **不在二进制里**（在 phonon.dll） | 全库字节搜索 | fallback 公式是自造的 |
+| 10 | `dspVersion` 来自 `a1+54361` | **硬编码 int 10** | 汇编 `mov edx, 0Ah` | 版本门控全错 |
+| 11 | `spatialV5` = `a1+54365` | **`a1+54364`**（54365 是 syncMigrated） | resetToDefaults 交叉验证 | 状态标记错位 |
+| 12 | XML 属性值是明文 | **数值走 Base64，属性名加 `base64:` 前缀** | `sub_180037DB0` 反编译 | 预设解析全失败 |
+| 13 | XML 根元素名是空串 | **`WONDRIFT`** | 构造函数 + APVTS 构造链 | 读取校验失败 |
+| 14 | get/set 用同一偏移 | **motionTravel/DirectionPhase 不对称** | processBlock 镜像代码 | 状态丢一次更新 |

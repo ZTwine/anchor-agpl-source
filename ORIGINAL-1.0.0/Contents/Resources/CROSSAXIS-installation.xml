@@ -1,0 +1,27 @@
+<CROSSAXIS_INSTALLATION product="audio.crossaxis.positioner" version="1.0.0" target="C:\Program Files\Common Files\VST3\ANCHOR.vst3" userData="C:\users\ricky\Documents\ANCHOR" transaction="C:\users\ricky\Documents\ANCHOR\installer-history\adc238038bb3430580ccb62f62a2c04c">
+  <file path="Contents\Resources\ANCHOR-Uninstall.exe" sha256="f443090d0759785b35c10c9c2f7cb0b2c7a5ea8f3e3f234b6b97b1842c9aca26" />
+  <file path="Contents\Resources\LICENSE" sha256="c5f276e660a4ebe57bf5df0bea9d045b054ce1315f38d4225d6e12035c4a1bd8" />
+  <file path="Contents\Resources\licenses\AGPL-3.0.md" sha256="c5f276e660a4ebe57bf5df0bea9d045b054ce1315f38d4225d6e12035c4a1bd8" />
+  <file path="Contents\Resources\licenses\Inter-OFL.txt" sha256="5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57" />
+  <file path="Contents\Resources\licenses\JUCE-LICENSE.md" sha256="6a2be1b029793e470baeae77b43856326bff654c89c3ab387a641e68242aa847" />
+  <file path="Contents\Resources\licenses\NotoSansSC-OFL.txt" sha256="1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9" />
+  <file path="Contents\Resources\licenses\SteamAudio-LICENSE.md" sha256="3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5" />
+  <file path="Contents\Resources\licenses\SteamAudio-runtime-package-THIRDPARTY.md" sha256="a95e143e7d2466e82a28d6680c7287d9fc7d772136c323ab538a6d24472e70f0" />
+  <file path="Contents\Resources\licenses\SteamAudio-THIRDPARTY.md" sha256="a95e143e7d2466e82a28d6680c7287d9fc7d772136c323ab538a6d24472e70f0" />
+  <file path="Contents\Resources\licenses\VST3-SDK-LICENSE.txt" sha256="bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9" />
+  <file path="Contents\Resources\NOTICE" sha256="e94a52fe58d7f447ac76e5769199ed7a2b43cc4229573b1efa2983962dc48931" />
+  <file path="Contents\Resources\presets\motion\00-still.crossaxismotion" sha256="e3705dc0159dab5feac36540c0704019a9a5cddc0c273eb3a09652e5058e8bfc" />
+  <file path="Contents\Resources\presets\motion\01-line.crossaxismotion" sha256="4ff125ab72c1a56e23dfd2a5f2c9bd2a9071004df6bc4db68debd07f5f8e0007" />
+  <file path="Contents\Resources\presets\motion\02-orbit.crossaxismotion" sha256="a68965d4f4c5abd6d57f47bb76090e9560ac26307ca19223318e11df7c31cbcc" />
+  <file path="Contents\Resources\presets\motion\03-flyby.crossaxismotion" sha256="7c8c572b47e0f065e84c111f2d30ff0cd96bc006a9e27c17f3890d2fd7cd70e1" />
+  <file path="Contents\Resources\presets\motion\04-sway.crossaxismotion" sha256="d88dc25dc584452e3e24a0e24e803ef6a42c7e781270a9649cd2f5ef732966f8" />
+  <file path="Contents\Resources\presets\motion\05-spiral.crossaxismotion" sha256="6cd2795b1f39a05ba65711563d4a72708bdc6e127687cadf522b65c5fd83e6bc" />
+  <file path="Contents\Resources\presets\motion\06-ascend.crossaxismotion" sha256="6eb5d9c06c52c02374ef6c7b1e4b1231dfb32aa26979a446505d55385a4c300b" />
+  <file path="Contents\Resources\presets\motion\07-sweep.crossaxismotion" sha256="c30fd64ee363844a1bb72bcdf62f81c116f05183a03c0e25e6627758b62acc72" />
+  <file path="Contents\Resources\presets\motion\08-figure8.crossaxismotion" sha256="07d490f3a42cea727845078aa09bab5ed72fdcf7aa8c62e92e6e4c3d689172ce" />
+  <file path="Contents\Resources\presets\motion\09-overhead.crossaxismotion" sha256="3c134d947e5d1051951e6de13b0660342edceecabd199b00e60355aafb46c9c4" />
+  <file path="Contents\Resources\presets\motion\10-approach.crossaxismotion" sha256="1e4eeb5302e0a7c52ffeb6d0f3e825ca9ebd2bec85686ce9c48f738933dcfbce" />
+  <file path="Contents\Resources\presets\motion\11-throw.crossaxismotion" sha256="0002956c376486f84f1d26524cfab1d8738b893d56c9532be93c5e950b48227a" />
+  <file path="Contents\x86_64-win\ANCHOR.vst3" sha256="2199ca3a0f592d4489e6758041a9a87f151129ba1f044fc7e9032f4816d3b69a" />
+  <file path="Contents\x86_64-win\phonon.dll" sha256="ca3dbc01dbc24492717011e80f6a51404ca143ae344ca660971d2c983f1e058d" />
+</CROSSAXIS_INSTALLATION>

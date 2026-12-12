@@ -1,0 +1,38 @@
+CROSSAXIS — third-party notices
+
+Project source: GNU Affero General Public License version3; full text in LICENSE.
+Source availability: this repository and the source archive accompanying the delivery.
+A public source repository URL has not been supplied; none is invented here.
+
+JUCE9.0.4 — JUCE authors; AGPLv3 branch used for this build.
+See docs/licenses/JUCE-LICENSE.md and AGPL-3.0.md.
+
+Steam Audio4.8.1 — Valve Corporation; Apache License2.0 plus separately licensed
+runtime dependencies. See SteamAudio-LICENSE.md, SteamAudio-THIRDPARTY.md and
+SteamAudio-runtime-package-THIRDPARTY.md in docs/licenses.
+The supplied runtime includes Intel IPP under its separate Intel Simplified
+Software License. The project source license does not replace those terms;
+redistribution review must consider all bundled notices, not only LICENSE.
+
+CIPIC HRTF Database, subject124 — Copyright(c)2001 The Regents of the University
+of California. All Rights Reserved. Reproduction/use permission and the request
+for acknowledgement are reproduced in the CIPIC section of SteamAudio-THIRDPARTY.md.
+The pinned SOFA is embedded for all host sample rates. See resources/hrtf/provenance.json.
+
+Inter and Noto Sans SC font software — SIL Open Font License1.1; original notices
+in docs/licenses/Inter-OFL.txt and NotoSansSC-OFL.txt. Font files are not relicensed
+under the project source license.
+
+VST3 SDK — retain docs/licenses/VST3-SDK-LICENSE.txt and original SDK notices.
+The runtime/data/font components retain their own copyrights and licenses.
+This file records provenance and retained terms; it is not a statement that a
+code-signing certificate or commercial release approval has been obtained.
+
+V0.5 additional HRTFs: SADIE D1 and H12, Copyright2018 University of York.
+Licensed under Apache License2.0, full terms retained in docs/licenses/SteamAudio-THIRDPARTY.md.
+Official Valve Steam Audio v4.8.1 resources; exact URLs, sizes, SHA256 and embedded license text in resources/hrtf/profiles.json.
+
+V0.5 optical UI font instances: renamed CROSSAXIS Latin/Han families, derived
+from the retained Inter and Noto Sans SC sources under OFL1.1. Original copyright
+and licenses are preserved; source coordinates and hashes are documented in
+resources/fonts/V05-optical-instances.json. No audio data or DSP is changed.

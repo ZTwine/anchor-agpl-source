@@ -1,0 +1,1695 @@
+[
+ {
+  "addr": "00000001801AD7D0",
+  "zone": "WondriftProcessor",
+  "size": 12229,
+  "name": "setStateInformation",
+  "strings": [
+   "WONDRIFT",
+   "distance",
+   "scene",
+   "output",
+   "speed",
+   "environment"
+  ],
+  "calls_known": [
+   "spatialV4_migrator",
+   "normalize_vec"
+  ],
+  "n_calls": 55
+ },
+ {
+  "addr": "0000000180409310",
+  "zone": "DspEngine",
+  "size": 6690,
+  "name": "processBlock",
+  "strings": [
+   "333@"
+  ],
+  "calls_known": [
+   "motion_advance",
+   "spaceMacro_12params",
+   "clamp3",
+   "spaceMacro_comb"
+  ],
+  "n_calls": 13
+ },
+ {
+  "addr": "00000001801ABC20",
+  "zone": "WondriftProcessor",
+  "size": 5826,
+  "name": "WondriftProcessor_process",
+  "strings": [
+   "motion parameter / host",
+   "pathMode",
+   "shape",
+   "motionEnabled<0.5",
+   "recording",
+   "manualSourceHeld (already static)"
+  ],
+  "calls_known": [
+   "getSourcePos",
+   "initSnapshot",
+   "diagLog",
+   "audioCallback"
+  ],
+  "n_calls": 16
+ },
+ {
+  "addr": "00000001801AA310",
+  "zone": "WondriftProcessor",
+  "size": 4306,
+  "name": "setupParameters",
+  "strings": [
+   "Mix",
+   "wet",
+   "Bypass",
+   "bypass",
+   "Output",
+   "output"
+  ],
+  "calls_known": [],
+  "n_calls": 17
+ },
+ {
+  "addr": "000000018034F200",
+  "zone": "Preset",
+  "size": 3717,
+  "name": "write_MOTION_PATH",
+  "strings": [
+   "MOTION_PATH",
+   "motionEditX",
+   "motionEditY",
+   "motionEditZ",
+   "motionReferenceX",
+   "motionReferenceY"
+  ],
+  "calls_known": [
+   "spherical_to_cart"
+  ],
+  "n_calls": 25
+ },
+ {
+  "addr": "0000000180402E60",
+  "zone": "DspEngine",
+  "size": 3502,
+  "name": "audioEngineInit",
+  "strings": [
+   "Space buffer allocation failed",
+   "phonon.dll or dependency missing",
+   "iplContextCreate",
+   "Missing SDK API: iplContextCreate",
+   "iplContextRelease",
+   "Missing SDK API: iplContextRelease"
+  ],
+  "calls_known": [
+   "prepare",
+   "hrtfTeardown"
+  ],
+  "n_calls": 19
+ },
+ {
+  "addr": "0000000180403C10",
+  "zone": "DspEngine",
+  "size": 3464,
+  "name": "audioCallback",
+  "strings": [],
+  "calls_known": [
+   "rebuildSpatialContext",
+   "softClipHelper",
+   "peakStats",
+   "snapshot_commit",
+   "spectrumAnalysis"
+  ],
+  "n_calls": 12
+ },
+ {
+  "addr": "000000018034E420",
+  "zone": "Preset",
+  "size": 3099,
+  "name": "sub_18034E420",
+  "strings": [
+   "Not recording",
+   "Audio clock did not advance; run the aud",
+   "duration",
+   "stopRecording",
+   "pathMode",
+   "motion"
+  ],
+  "calls_known": [
+   "clamp3"
+  ],
+  "n_calls": 23
+ },
+ {
+  "addr": "0000000180404D50",
+  "zone": "DspEngine",
+  "size": 2287,
+  "name": "spectrumAnalysis",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "000000018034C7C0",
+  "zone": "Preset",
+  "size": 2214,
+  "name": "spatialV4_migrator",
+  "strings": [
+   "MOTION_PATH",
+   "schema",
+   "time",
+   "azimuth",
+   "manualAzimuth",
+   "elevation"
+  ],
+  "calls_known": [
+   "clamp3",
+   "spherical_to_cart"
+  ],
+  "n_calls": 22
+ },
+ {
+  "addr": "00000001801A9800",
+  "zone": "WondriftProcessor",
+  "size": 2104,
+  "name": "getStateInformation",
+  "strings": [
+   "dspVersion",
+   "crossaxisMotionScale",
+   "crossaxisClipOffsetX",
+   "crossaxisClipOffsetY",
+   "crossaxisClipOffsetZ",
+   "motionEditX"
+  ],
+  "calls_known": [
+   "write_MOTION_PATH",
+   "write_POSITION_AB"
+  ],
+  "n_calls": 20
+ },
+ {
+  "addr": "000000018034D790",
+  "zone": "Preset",
+  "size": 2042,
+  "name": "sub_18034D790",
+  "strings": [
+   "radius",
+   "motionHeight",
+   "orbitStart"
+  ],
+  "calls_known": [
+   "clamp3",
+   "spherical_to_cart"
+  ],
+  "n_calls": 17
+ },
+ {
+  "addr": "0000000180407E30",
+  "zone": "DspEngine",
+  "size": 1876,
+  "name": "trajectory_eval",
+  "strings": [],
+  "calls_known": [
+   "easing",
+   "customPath_eval"
+  ],
+  "n_calls": 9
+ },
+ {
+  "addr": "00000001804072E0",
+  "zone": "DspEngine",
+  "size": 1845,
+  "name": "motion_advance",
+  "strings": [],
+  "calls_known": [
+   "easing",
+   "clamp3",
+   "beatsPerCycle",
+   "compose3D"
+  ],
+  "n_calls": 9
+ },
+ {
+  "addr": "000000018034B790",
+  "zone": "Preset",
+  "size": 1818,
+  "name": "sub_18034B790",
+  "strings": [
+   "PRESET_REFERENCE",
+   "schema",
+   "parameterCount",
+   "id_",
+   "MOTION_PATH",
+   "time"
+  ],
+  "calls_known": [],
+  "n_calls": 22
+ },
+ {
+  "addr": "000000018034B090",
+  "zone": "Preset",
+  "size": 1782,
+  "name": "sub_18034B090",
+  "strings": [
+   "position.front",
+   "PRESET_REFERENCE",
+   "parameterCount",
+   "clipOffsetX",
+   "clipOffsetY",
+   "clipOffsetZ"
+  ],
+  "calls_known": [
+   "write_MOTION_PATH"
+  ],
+  "n_calls": 27
+ },
+ {
+  "addr": "00000001801A6700",
+  "zone": "WondriftProcessor",
+  "size": 1760,
+  "name": "engineInit",
+  "strings": [],
+  "calls_known": [
+   "initSnapshot"
+  ],
+  "n_calls": 3
+ },
+ {
+  "addr": "0000000180406AA0",
+  "zone": "DspEngine",
+  "size": 1691,
+  "name": "sub_180406AA0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 7
+ },
+ {
+  "addr": "00000001804027E0",
+  "zone": "DspEngine",
+  "size": 1659,
+  "name": "sub_1804027E0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 7
+ },
+ {
+  "addr": "0000000180356570",
+  "zone": "Preset",
+  "size": 1618,
+  "name": "sub_180356570",
+  "strings": [
+   "POSITION_AB",
+   "azimuth",
+   "elevation",
+   "distance",
+   "valid"
+  ],
+  "calls_known": [
+   "normalize_vec"
+  ],
+  "n_calls": 18
+ },
+ {
+  "addr": "0000000180405B00",
+  "zone": "DspEngine",
+  "size": 1527,
+  "name": "prepare",
+  "strings": [],
+  "calls_known": [
+   "spaceStateInit"
+  ],
+  "n_calls": 6
+ },
+ {
+  "addr": "0000000180350C90",
+  "zone": "Preset",
+  "size": 1492,
+  "name": "sub_180350C90",
+  "strings": [
+   "motionSync",
+   "motion",
+   "duration",
+   "motionLoop",
+   "reverse",
+   "radius"
+  ],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "0000000180408B30",
+  "zone": "DspEngine",
+  "size": 1480,
+  "name": "spaceMacro_comb",
+  "strings": [],
+  "calls_known": [
+   "spaceMacro_12params"
+  ],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180406150",
+  "zone": "DspEngine",
+  "size": 1343,
+  "name": "sub_180406150",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180408590",
+  "zone": "DspEngine",
+  "size": 1178,
+  "name": "compose3D",
+  "strings": [],
+  "calls_known": [
+   "clamp3",
+   "trajectory_eval"
+  ],
+  "n_calls": 6
+ },
+ {
+  "addr": "00000001801A8F00",
+  "zone": "WondriftProcessor",
+  "size": 1080,
+  "name": "resetToDefaults",
+  "strings": [
+   "controlSource",
+   "chooseScene",
+   "motionPaused",
+   "innovationFamily",
+   "spatialExtension",
+   "scene"
+  ],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001804021A0",
+  "zone": "DspEngine",
+  "size": 952,
+  "name": "sub_1804021A0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180355820",
+  "zone": "Preset",
+  "size": 933,
+  "name": "sub_180355820",
+  "strings": [
+   "motionGestureMetadata",
+   "crossaxisBuiltInMotion"
+  ],
+  "calls_known": [
+   "getSourcePos"
+  ],
+  "n_calls": 15
+ },
+ {
+  "addr": "0000000180356E60",
+  "zone": "Preset",
+  "size": 908,
+  "name": "sub_180356E60",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "0000000180406690",
+  "zone": "DspEngine",
+  "size": 870,
+  "name": "customPath_eval",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180356040",
+  "zone": "Preset",
+  "size": 842,
+  "name": "sub_180356040",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 10
+ },
+ {
+  "addr": "0000000180404A40",
+  "zone": "DspEngine",
+  "size": 777,
+  "name": "peakStats",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001801A94C0",
+  "zone": "WondriftProcessor",
+  "size": 726,
+  "name": "sub_1801A94C0",
+  "strings": [
+   "motionEnabled",
+   "factoryReset"
+  ],
+  "calls_known": [
+   "resetToDefaults",
+   "getSourcePos"
+  ],
+  "n_calls": 14
+ },
+ {
+  "addr": "00000001801A7D60",
+  "zone": "WondriftProcessor",
+  "size": 685,
+  "name": "sub_1801A7D60",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 8
+ },
+ {
+  "addr": "0000000180357820",
+  "zone": "Preset",
+  "size": 676,
+  "name": "write_POSITION_AB",
+  "strings": [
+   "POSITION_AB",
+   "SLOT",
+   "valid",
+   "azimuth",
+   "elevation",
+   "distance"
+  ],
+  "calls_known": [],
+  "n_calls": 12
+ },
+ {
+  "addr": "0000000180405640",
+  "zone": "DspEngine",
+  "size": 670,
+  "name": "hrtfTeardown",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001801A8C70",
+  "zone": "WondriftProcessor",
+  "size": 650,
+  "name": "spherical_to_cart",
+  "strings": [],
+  "calls_known": [
+   "normalize_vec"
+  ],
+  "n_calls": 5
+ },
+ {
+  "addr": "00000001801A8440",
+  "zone": "WondriftProcessor",
+  "size": 641,
+  "name": "sub_1801A8440",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 8
+ },
+ {
+  "addr": "00000001801AD550",
+  "zone": "WondriftProcessor",
+  "size": 638,
+  "name": "sub_1801AD550",
+  "strings": [
+   "azimuth",
+   "elevation",
+   "sourceDistance",
+   "posX",
+   "posY",
+   "posZ"
+  ],
+  "calls_known": [
+   "diagLog",
+   "getSourcePos"
+  ],
+  "n_calls": 13
+ },
+ {
+  "addr": "00000001801A6350",
+  "zone": "WondriftProcessor",
+  "size": 609,
+  "name": "initSnapshot",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180350A40",
+  "zone": "Preset",
+  "size": 585,
+  "name": "sub_180350A40",
+  "strings": [],
+  "calls_known": [
+   "compose3D",
+   "getSourcePos"
+  ],
+  "n_calls": 4
+ },
+ {
+  "addr": "00000001801A3F50",
+  "zone": "WondriftProcessor",
+  "size": 585,
+  "name": "sub_1801A3F50",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 9
+ },
+ {
+  "addr": "00000001801A81F0",
+  "zone": "WondriftProcessor",
+  "size": 581,
+  "name": "sub_1801A81F0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 8
+ },
+ {
+  "addr": "000000018034D400",
+  "zone": "Preset",
+  "size": 570,
+  "name": "sub_18034D400",
+  "strings": [
+   "crossaxisBuiltInMotion"
+  ],
+  "calls_known": [
+   "spherical_to_cart"
+  ],
+  "n_calls": 11
+ },
+ {
+  "addr": "0000000180354830",
+  "zone": "Preset",
+  "size": 526,
+  "name": "sub_180354830",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 7
+ },
+ {
+  "addr": "000000018040C920",
+  "zone": "DspEngine",
+  "size": 523,
+  "name": "sub_18040C920",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180409100",
+  "zone": "DspEngine",
+  "size": 522,
+  "name": "snapshot_commit",
+  "strings": [],
+  "calls_known": [
+   "processBlock"
+  ],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801B07A0",
+  "zone": "WondriftProcessor",
+  "size": 518,
+  "name": "sub_1801B07A0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001801A6140",
+  "zone": "WondriftProcessor",
+  "size": 478,
+  "name": "sub_1801A6140",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "0000000180407140",
+  "zone": "DspEngine",
+  "size": 413,
+  "name": "sub_180407140",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180350090",
+  "zone": "Preset",
+  "size": 410,
+  "name": "sub_180350090",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180354C50",
+  "zone": "Preset",
+  "size": 410,
+  "name": "sub_180354C50",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180354DF0",
+  "zone": "Preset",
+  "size": 410,
+  "name": "sub_180354DF0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180401930",
+  "zone": "DspEngine",
+  "size": 396,
+  "name": "sub_180401930",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 7
+ },
+ {
+  "addr": "00000001801A5EF0",
+  "zone": "WondriftProcessor",
+  "size": 383,
+  "name": "sub_1801A5EF0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "00000001804013F0",
+  "zone": "DspEngine",
+  "size": 382,
+  "name": "sub_1804013F0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 5
+ },
+ {
+  "addr": "00000001801A86D0",
+  "zone": "WondriftProcessor",
+  "size": 382,
+  "name": "sub_1801A86D0",
+  "strings": [
+   "id",
+   "PARAM",
+   "value"
+  ],
+  "calls_known": [],
+  "n_calls": 11
+ },
+ {
+  "addr": "0000000180405980",
+  "zone": "DspEngine",
+  "size": 378,
+  "name": "spaceStateInit",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001804025E0",
+  "zone": "DspEngine",
+  "size": 365,
+  "name": "spaceMacro_12params",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040CB30",
+  "zone": "DspEngine",
+  "size": 360,
+  "name": "sub_18040CB30",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018034BEB0",
+  "zone": "Preset",
+  "size": 360,
+  "name": "sub_18034BEB0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 5
+ },
+ {
+  "addr": "00000001804017A0",
+  "zone": "DspEngine",
+  "size": 360,
+  "name": "sub_1804017A0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001801A8B30",
+  "zone": "WondriftProcessor",
+  "size": 305,
+  "name": "clamp3",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180401C30",
+  "zone": "DspEngine",
+  "size": 283,
+  "name": "sub_180401C30",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 6
+ },
+ {
+  "addr": "00000001801A5C30",
+  "zone": "WondriftProcessor",
+  "size": 276,
+  "name": "sub_1801A5C30",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 7
+ },
+ {
+  "addr": "00000001801A80E0",
+  "zone": "WondriftProcessor",
+  "size": 267,
+  "name": "sub_1801A80E0",
+  "strings": [
+   "id",
+   "value"
+  ],
+  "calls_known": [],
+  "n_calls": 10
+ },
+ {
+  "addr": "000000018040D0D0",
+  "zone": "DspEngine",
+  "size": 261,
+  "name": "sub_18040D0D0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018034C020",
+  "zone": "Preset",
+  "size": 259,
+  "name": "sub_18034C020",
+  "strings": [
+   "id",
+   "value"
+  ],
+  "calls_known": [],
+  "n_calls": 10
+ },
+ {
+  "addr": "0000000180401AC0",
+  "zone": "DspEngine",
+  "size": 259,
+  "name": "sub_180401AC0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180408A30",
+  "zone": "DspEngine",
+  "size": 248,
+  "name": "beatsPerCycle",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001803551D0",
+  "zone": "Preset",
+  "size": 240,
+  "name": "sub_1803551D0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001804012D0",
+  "zone": "DspEngine",
+  "size": 234,
+  "name": "sub_1804012D0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "000000018040C4B0",
+  "zone": "DspEngine",
+  "size": 233,
+  "name": "sub_18040C4B0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001801AB980",
+  "zone": "WondriftProcessor",
+  "size": 224,
+  "name": "sub_1801AB980",
+  "strings": [
+   "posX",
+   "posY",
+   "posZ"
+  ],
+  "calls_known": [
+   "getSourcePos"
+  ],
+  "n_calls": 4
+ },
+ {
+  "addr": "000000018040BCF4",
+  "zone": "DspEngine",
+  "size": 211,
+  "name": "sub_18040BCF4",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801A5D50",
+  "zone": "WondriftProcessor",
+  "size": 208,
+  "name": "sub_1801A5D50",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 5
+ },
+ {
+  "addr": "00000001801A5E20",
+  "zone": "WondriftProcessor",
+  "size": 208,
+  "name": "sub_1801A5E20",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 5
+ },
+ {
+  "addr": "00000001801A6070",
+  "zone": "WondriftProcessor",
+  "size": 206,
+  "name": "sub_1801A6070",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001801A8010",
+  "zone": "WondriftProcessor",
+  "size": 205,
+  "name": "sub_1801A8010",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 8
+ },
+ {
+  "addr": "00000001801A89A0",
+  "zone": "WondriftProcessor",
+  "size": 202,
+  "name": "sub_1801A89A0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018034C610",
+  "zone": "Preset",
+  "size": 177,
+  "name": "sub_18034C610",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801A4C60",
+  "zone": "WondriftProcessor",
+  "size": 173,
+  "name": "sub_1801A4C60",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001801AD4A0",
+  "zone": "WondriftProcessor",
+  "size": 173,
+  "name": "sub_1801AD4A0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "000000018034F040",
+  "zone": "Preset",
+  "size": 172,
+  "name": "sub_18034F040",
+  "strings": [
+   "azimuth",
+   "elevation",
+   "sourceDistance"
+  ],
+  "calls_known": [
+   "clamp3"
+  ],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001803556B0",
+  "zone": "Preset",
+  "size": 163,
+  "name": "sub_1803556B0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 6
+ },
+ {
+  "addr": "00000001801AD3F0",
+  "zone": "WondriftProcessor",
+  "size": 159,
+  "name": "sub_1801AD3F0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 3
+ },
+ {
+  "addr": "00000001801A21E0",
+  "zone": "WondriftProcessor",
+  "size": 156,
+  "name": "sub_1801A21E0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180354F90",
+  "zone": "Preset",
+  "size": 156,
+  "name": "sub_180354F90",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801B09D0",
+  "zone": "WondriftProcessor",
+  "size": 155,
+  "name": "diagLog",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "0000000180406A00",
+  "zone": "DspEngine",
+  "size": 149,
+  "name": "sub_180406A00",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001804058E0",
+  "zone": "DspEngine",
+  "size": 146,
+  "name": "rebuildSpatialContext",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001804049A0",
+  "zone": "DspEngine",
+  "size": 145,
+  "name": "softClipHelper",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801AD350",
+  "zone": "WondriftProcessor",
+  "size": 135,
+  "name": "sub_1801AD350",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180407DA0",
+  "zone": "DspEngine",
+  "size": 134,
+  "name": "easing",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180402750",
+  "zone": "DspEngine",
+  "size": 134,
+  "name": "sub_180402750",
+  "strings": [],
+  "calls_known": [
+   "spaceStateInit"
+  ],
+  "n_calls": 4
+ },
+ {
+  "addr": "000000018040B2D4",
+  "zone": "DspEngine",
+  "size": 123,
+  "name": "sub_18040B2D4",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040BEEC",
+  "zone": "DspEngine",
+  "size": 116,
+  "name": "sub_18040BEEC",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180402560",
+  "zone": "DspEngine",
+  "size": 114,
+  "name": "sub_180402560",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040B268",
+  "zone": "DspEngine",
+  "size": 105,
+  "name": "sub_18040B268",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040CFE0",
+  "zone": "DspEngine",
+  "size": 105,
+  "name": "normalize_vec",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "00000001801A2170",
+  "zone": "WondriftProcessor",
+  "size": 104,
+  "name": "sub_1801A2170",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "000000018034C1B0",
+  "zone": "Preset",
+  "size": 101,
+  "name": "getSourcePos",
+  "strings": [],
+  "calls_known": [
+   "spherical_to_cart"
+  ],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001801A3E30",
+  "zone": "WondriftProcessor",
+  "size": 95,
+  "name": "sub_1801A3E30",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "0000000180401BD0",
+  "zone": "DspEngine",
+  "size": 93,
+  "name": "sub_180401BD0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001801A4F70",
+  "zone": "WondriftProcessor",
+  "size": 92,
+  "name": "sub_1801A4F70",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "00000001801A9400",
+  "zone": "WondriftProcessor",
+  "size": 86,
+  "name": "sub_1801A9400",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040B460",
+  "zone": "DspEngine",
+  "size": 78,
+  "name": "sub_18040B460",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001801A9340",
+  "zone": "WondriftProcessor",
+  "size": 75,
+  "name": "sub_1801A9340",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040AE70",
+  "zone": "DspEngine",
+  "size": 60,
+  "name": "sub_18040AE70",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 4
+ },
+ {
+  "addr": "000000018040B1D8",
+  "zone": "DspEngine",
+  "size": 58,
+  "name": "sub_18040B1D8",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "000000018040BCC0",
+  "zone": "DspEngine",
+  "size": 52,
+  "name": "sub_18040BCC0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "00000001804016E0",
+  "zone": "DspEngine",
+  "size": 41,
+  "name": "sub_1804016E0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "0000000180401710",
+  "zone": "DspEngine",
+  "size": 33,
+  "name": "sub_180401710",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040BF90",
+  "zone": "DspEngine",
+  "size": 32,
+  "name": "sub_18040BF90",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 2
+ },
+ {
+  "addr": "000000018040B4C0",
+  "zone": "DspEngine",
+  "size": 30,
+  "name": "sub_18040B4C0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001801A4D10",
+  "zone": "WondriftProcessor",
+  "size": 30,
+  "name": "sub_1801A4D10",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "00000001801A4C40",
+  "zone": "WondriftProcessor",
+  "size": 28,
+  "name": "sub_1801A4C40",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040B214",
+  "zone": "DspEngine",
+  "size": 23,
+  "name": "sub_18040B214",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040D2B5",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D2B5",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D2BB",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D2BB",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D2D3",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D2D3",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D2D9",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D2D9",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D2DF",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D2DF",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D39B",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D39B",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D4B5",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D4B5",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D52D",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D52D",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D539",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D539",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D545",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D545",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D54B",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D54B",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D551",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D551",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D59F",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D59F",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5A5",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5A5",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5AB",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5AB",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5B1",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5B1",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5BD",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5BD",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5C3",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5C3",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5C9",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5C9",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5CF",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5CF",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5D5",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5D5",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5DB",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5DB",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5E1",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5E1",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5E7",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5E7",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5ED",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5ED",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5F3",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5F3",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5F9",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5F9",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D5FF",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D5FF",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D605",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D605",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D60B",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D60B",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D611",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D611",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D61D",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D61D",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D623",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D623",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D629",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D629",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D63B",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D63B",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D66B",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D66B",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D671",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D671",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D677",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D677",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D67D",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D67D",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D683",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D683",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D6A1",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D6A1",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040D6AD",
+  "zone": "DspEngine",
+  "size": 6,
+  "name": "sub_18040D6AD",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 0
+ },
+ {
+  "addr": "000000018040B860",
+  "zone": "DspEngine",
+  "size": 5,
+  "name": "sub_18040B860",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040AEAC",
+  "zone": "DspEngine",
+  "size": 5,
+  "name": "sub_18040AEAC",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040AEB4",
+  "zone": "DspEngine",
+  "size": 5,
+  "name": "sub_18040AEB4",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ },
+ {
+  "addr": "000000018040CFD0",
+  "zone": "DspEngine",
+  "size": 5,
+  "name": "sub_18040CFD0",
+  "strings": [],
+  "calls_known": [],
+  "n_calls": 1
+ }
+]
