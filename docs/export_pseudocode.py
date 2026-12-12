@@ -2,7 +2,7 @@
 """ANCHOR.vst3 伪代码批量导出器
 
 用法（在 IDA MCP 的 execute_python 里）：
-    exec(open('docs/export_pseudocode.py').read())
+    exec(open(__file__.replace('.py', '.py')).read())
 
 或直接调用 run(db)。
 
@@ -17,7 +17,7 @@ import os
 import json
 import datetime
 
-OUT_ROOT = "docs/pseudocode"
+OUT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pseudocode")
 
 # ── 函数清单：地址 -> (模块, 短名, 中文说明) ──
 FUNCTIONS = {
