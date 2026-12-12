@@ -20,6 +20,7 @@
 | `release/` | IDA Pro 数据库归档的 SHA256 校验（归档本体走 GitHub Release） |
 | `docs/` | 逆向文档：**759 个函数伪代码**（109,624 行）+ 26 个深度解析 + 31 个反汇编 |
 | `WHY_THIS_REPO.md` | ⭐ **原版违反 AGPL 的事实与本仓库的正当性依据** |
+| `CREDITS.md` | ⭐ **贡献者与 AI 模型致谢**（含各模型的具体贡献分工） |
 | `docs/PARAMETERS.md` | ⭐ **45 个参数完整定义**（ID/范围/默认值/skew/顺序）—— Rust 重构直接可用 |
 | `JUCE-9.0.4/` | JUCE 框架（AGPLv3 分支，原版所用版本） |
 | `steam-audio-4.8.1/` | Steam Audio（原版动态加载的 `phonon` 库源码） |
@@ -144,6 +145,20 @@ tar -xzf ANCHOR-1.0.0-IDA-database.tar.gz -C Contents/x86_64-win/
 
 > 数据库内含全部逆向标注（函数重命名、注释、类型定义）。
 > 打开后可直接复核 `docs/pseudocode/` 中每条结论对应的地址。
+
+---
+
+## 贡献者与致谢
+
+逆向分析由 **ZTwine** 发起与整理，过程中由 **MiniMax**、**GLM**、**DeepSeek** 三个模型
+实质参与（伪代码阅读、公式核对、结构推断、文档撰写）。
+
+各模型的具体贡献分工见 [`CREDITS.md`](CREDITS.md)。
+
+> **关于 GitHub Contributors 图谱**：本仓库的提交历史只记录人类作者 `ZTwine`。
+> AI 模型没有 GitHub 账号，无法作为 commit author 进入图谱 ——
+> 通过改写提交作者来"制造"贡献者等同于伪造账户归属，因此本仓库不做此操作，
+> 改以 `CREDITS.md` 与 `agent.md` 留痕。
 
 ---
 
