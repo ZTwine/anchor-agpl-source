@@ -130,7 +130,7 @@ g++ -std=gnu++17 -O2 test-phonon-smoke.cpp -o build-phonon/test-phonon-smoke \
 
 ```bash
 # 1) 下载（从 GitHub Release 页面）
-wget https://github.com/<user>/<repo>/releases/download/v1.0.0/ANCHOR-1.0.0-IDA-database.tar.gz
+wget https://github.com/ZTwine/anchor-agpl-source/releases/download/v1.0.0/ANCHOR-1.0.0-IDA-database.tar.gz
 
 # 2) 校验
 sha256sum -c SHA256SUMS

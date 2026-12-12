@@ -53,7 +53,7 @@ NOTES
 
 ### 方式二：网页上传
 
-1. 推送代码后打开 `https://github.com/<user>/<repo>/releases/new`
+1. 推送代码后打开 `https://github.com/ZTwine/anchor-agpl-source/releases/new`
 2. Tag 填 `v1.0.0`，标题填 `ANCHOR 1.0.0 — 逆向工程与 AGPLv3 源码重建`
 3. 把 `release/ANCHOR-1.0.0-IDA-database.tar.gz` 拖进 "Attach binaries"
 4. 粘贴上面的说明文字
