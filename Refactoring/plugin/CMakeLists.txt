@@ -52,6 +52,8 @@ set(ANCHOR_SRC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_sources(ANCHOR PRIVATE
     # M6 shell
     "${ANCHOR_SRC}/src/shell/PluginProcessor.cpp"
+    # M8 全中文 UI 编辑器
+    "${ANCHOR_SRC}/src/shell/PluginEditor.cpp"
     "${ANCHOR_SRC}/src/shell/ParamIDs.cpp"
     "${ANCHOR_SRC}/src/shell/StateFormat.cpp"
     # M0 dsp
@@ -97,6 +99,8 @@ target_link_libraries(ANCHOR PRIVATE
     juce::juce_core
     juce::juce_data_structures
     juce::juce_events
+    juce::juce_gui_basics
+    juce::juce_graphics
     PUBLIC
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags

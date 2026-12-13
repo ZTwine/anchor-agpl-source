@@ -13,6 +13,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include <atomic>
 #include <memory>
 #include <vector>
 
@@ -59,9 +60,12 @@ public:
     using juce::AudioProcessor::processBlock;  // 保留 double 重载，避免 -Woverloaded-virtual
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
-    // ── 编辑器（无 UI，宿主自绘）──
-    juce::AudioProcessorEditor* createEditor() override { return nullptr; }
-    bool hasEditor() const override { return false; }
+    // ── 编辑器（M8：全中文 UI）──
+    juce::AudioProcessorEditor* createEditor() override;
+    bool hasEditor() const override { return true; }
+
+    // UI 只读查询：HRTF 是否已载入（不影响 DSP 逻辑，仅反映 renderer_ 状态）
+    bool isHrtfLoaded() const noexcept { return hrtfLoaded_.load (std::memory_order_relaxed); }
 
     // APVTS 公开，便于宿主/测试直接访问参数
     juce::AudioProcessorValueTreeState apvts;
@@ -93,6 +97,7 @@ private:
     std::unique_ptr<anchor::phonon::PhononLib>        phononLib_;
     std::unique_ptr<anchor::phonon::BinauralRenderer> renderer_;
     int                    lastProfile_ = -1;   // 检测 hrtfProfile 变化
+    std::atomic<bool>      hrtfLoaded_ { false }; // UI 状态：renderer_ 是否就绪
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ANCHORProcessor)
 };

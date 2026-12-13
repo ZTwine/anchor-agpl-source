@@ -25,8 +25,9 @@ ANCHOR 1.0.0 **逆向 100% 完成**（759 函数 / 489,649 字节 / 68 公式）
 | M5 engine | 输出链（交叉淡入/软削波/RMS/ducking/mono）| 38 项 |
 | M6 shell | JUCE 插件壳 + 45 参数 + WONDRIFT 状态 | 190 项 |
 | M7 phonon 接线 | 真实 SOFA HRTF + 主/反射双 Binaural | 9 项 |
+| M8 全中文 UI | 45 参数全绑定 + 俯视图 + 10 中文页签 | 静态核对 |
 
-**合计 667 项测试，`ctest` 11/11 全过。**
+**合计 667 项测试，`ctest` 11/11 全过。M8 UI：45 参数全绑定，0 遗漏/0 重复。**
 
 ### 可编译产物
 
@@ -41,7 +42,7 @@ Refactoring/plugin/build/ANCHOR_artefacts/Release/VST3/ANCHOR.vst3/
 
 ### 剩余（非逆向轮）
 
-1. **UI** —— 用户自绘，接口约束在 `docs/UI_INTERFACE.md`
+1. ~~UI~~ ✅ 已完成全中文 UI（M8，见 `Refactoring/VERIFY_M8.md`）
 2. **音频对拍** —— Wine 跑原版拿基准逐样本对比（终验，尚未做）
 3. 可选：`azimuthSmooth` 动态化（当前固定 θ≈8°，原版 8°~48°）
 

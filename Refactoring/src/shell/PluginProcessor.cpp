@@ -1,6 +1,7 @@
 // M6 · JUCE VST3 插件壳实现
 
 #include "shell/PluginProcessor.h"
+#include "shell/PluginEditor.h"
 #include "shell/ParamIDs.h"
 
 #include <algorithm>
@@ -265,6 +266,15 @@ void ANCHORProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         phononLib_.reset();
     }
 #endif
+    // UI 状态：仅反映 renderer_ 是否就绪（不改动 DSP 接线）
+    hrtfLoaded_.store (renderer_ && renderer_->ready(), std::memory_order_relaxed);
+}
+
+//==============================================================================
+// 编辑器（M8）
+juce::AudioProcessorEditor* ANCHORProcessor::createEditor()
+{
+    return new ANCHOREditor (*this);
 }
 
 anchor::snapshot::HostParams ANCHORProcessor::readHostParams() const
