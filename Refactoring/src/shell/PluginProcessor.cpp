@@ -224,11 +224,16 @@ void ANCHORProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     phononLib_.reset();
     try
     {
-        // 1) 定位 libphonon.so：先插件目录，再向上找 build-phonon/src/core
+        std::error_code fsEc;   // filesystem 查询用（避免临时对象绑引用）
+        // 1) 定位 libphonon.so
+        //    部署包：与 ANCHOR.so 同目录的 libphonon.so（自包含）
+        //    开发期：向上找 build-phonon/src/core/libphonon.so
         const std::string mod = moduleDir();
         std::string libPath;
-        const fs::path libRel ("build-phonon/src/core/libphonon.so");
-        if (!findUpwards (mod, libRel, libPath))
+        const fs::path sameDirLib = fs::path (mod) / "libphonon.so";
+        if (fs::exists (sameDirLib, fsEc))
+            libPath = sameDirLib.string();
+        else if (!findUpwards (mod, fs::path ("build-phonon/src/core/libphonon.so"), libPath))
         {
             // 开发期 fallback（绝对路径，相对工作目录 ANCHOR.vst3）
             if (fs::exists ("build-phonon/src/core/libphonon.so"))
@@ -242,11 +247,18 @@ void ANCHORProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
                 phononLib_.reset();
         }
 
-        // 2) SOFA 目录：插件目录的 hrtfs/，再向上找 steam-audio-4.8.1/core/data/hrtf
+        // 2) SOFA 目录（按优先级）：
+        //    部署包同目录 hrtf/ 或 hrtfs/ → 向上找 → 开发期绝对路径
         std::string sofaDir;
         const fs::path sofaRel ("steam-audio-4.8.1/core/data/hrtf");
-        if (!findUpwards (mod, fs::path ("hrtfs"), sofaDir)
-            && !findUpwards (mod, sofaRel, sofaDir))
+        const fs::path sameDirHrtf  = fs::path (mod) / "hrtf";
+        const fs::path sameDirHrtfs = fs::path (mod) / "hrtfs";
+        if (fs::exists (sameDirHrtf, fsEc))
+            sofaDir = sameDirHrtf.string();
+        else if (fs::exists (sameDirHrtfs, fsEc))
+            sofaDir = sameDirHrtfs.string();
+        else if (!findUpwards (mod, fs::path ("hrtfs"), sofaDir)
+                 && !findUpwards (mod, sofaRel, sofaDir))
         {
             if (fs::exists ("steam-audio-4.8.1/core/data/hrtf"))
                 sofaDir = fs::absolute ("steam-audio-4.8.1/core/data/hrtf").string();
