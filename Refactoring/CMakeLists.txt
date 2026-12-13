@@ -52,6 +52,13 @@ add_library(anchor_engine STATIC src/engine/OutputChain.cpp)
 target_include_directories(anchor_engine PUBLIC src)
 target_link_libraries(anchor_engine PUBLIC anchor_dsp)
 
+# ── M6：shell（纯计算/结构定义，不依赖 JUCE）──
+add_library(anchor_paramids STATIC src/shell/ParamIDs.cpp)
+target_include_directories(anchor_paramids PUBLIC src)
+
+add_library(anchor_state STATIC src/shell/StateFormat.cpp)
+target_include_directories(anchor_state PUBLIC src)
+
 # ── 测试 ──
 enable_testing()
 add_subdirectory(tests)

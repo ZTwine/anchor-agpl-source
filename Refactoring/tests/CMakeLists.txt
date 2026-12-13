@@ -31,3 +31,11 @@ add_test(NAME spatial COMMAND test_spatial)
 add_executable(test_engine test_engine.cpp)
 target_link_libraries(test_engine PRIVATE anchor_engine)
 add_test(NAME engine COMMAND test_engine)
+
+add_executable(test_paramids test_paramids.cpp)
+target_link_libraries(test_paramids PRIVATE anchor_paramids)
+add_test(NAME paramids COMMAND test_paramids)
+
+add_executable(test_state test_state.cpp)
+target_link_libraries(test_state PRIVATE anchor_state)
+add_test(NAME state COMMAND test_state)
