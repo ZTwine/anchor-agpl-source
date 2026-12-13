@@ -21,7 +21,8 @@
 | `docs/` | 逆向文档：**759 个函数伪代码**（109,624 行）+ 26 个深度解析 + 31 个反汇编 |
 | `WHY_THIS_REPO.md` | ⭐ **原版违反 AGPL 的事实与本仓库的正当性依据** |
 | `CREDITS.md` | ⭐ **贡献者与 AI 模型致谢**（含各模型的具体贡献分工） |
-| `docs/PARAMETERS.md` | ⭐ **45 个参数完整定义**（ID/范围/默认值/skew/顺序）—— Rust 重构直接可用 |
+| `Refactoring/` | ⭐ **重建规划**（选型 JUCE 9.0.4 / C++17 + 8 轮开工顺序，尚未开工） |
+| `docs/PARAMETERS.md` | ⭐ **45 个参数完整定义**（ID/范围/默认值/skew/顺序）—— 重建直接可用 |
 | `JUCE-9.0.4/` | JUCE 框架（AGPLv3 分支，原版所用版本） |
 | `steam-audio-4.8.1/` | Steam Audio（原版动态加载的 `phonon` 库源码） |
 | `agent.md` | 逆向过程总文档（3,016 行） |
@@ -67,7 +68,7 @@
 ## 构建：仅 Steam Audio（libphonon.so）
 
 > **本仓库不含插件实现**。早期 C++ 实现（`linux/`）因架构有误已剔除，
-> 后续将用 **Rust** 重构。逆向成果（`docs/`）是本仓库的核心内容。
+> 后续按 **JUCE 9.0.4 / C++17** 重建（规划见 [`Refactoring/README.md`](Refactoring/README.md)）。逆向成果（`docs/`）是本仓库的核心内容。
 
 目前可构建的只有 Steam Audio 运行时（供后续实现调用）：
 
@@ -191,7 +192,7 @@ tar -xzf ANCHOR-1.0.0-IDA-database.tar.gz -C Contents/x86_64-win/
 
 **已完成**：100% 函数覆盖、68 条公式验证、45 参数 + 状态格式、Linux 版可构建（phonon ALL PASS）。
 
-**待完成**（Rust 重构时）：
+**待完成**（重建时，见 `Refactoring/README.md`）：
 - 音频链路：按 128 帧分块架构实现（`docs/pseudocode/AUDIOCALLBACK_FULL.md` 16 阶段）
 - 立体声 Stereo Preserve 路径（`docs/pseudocode/STEREO_PATH_FULL.md`）
 - 软削波 / ducking / RMS autoGain（公式与位模式均已验证）
@@ -199,8 +200,8 @@ tar -xzf ANCHOR-1.0.0-IDA-database.tar.gz -C Contents/x86_64-win/
 - UI（接口见 `docs/UI_INTERFACE.md`）
 - **未与原版做音频对拍**（原版可在 Wine 运行，尚未执行）
 
-**Rust 重构起点**：[`docs/PARAMETERS.md`](docs/PARAMETERS.md) —— 45 个参数的
-ID / 范围 / 默认值 / skew / 注册顺序，全部经 `verify_paramids` 验证与原版一致。
+**重建规划**：[`Refactoring/README.md`](Refactoring/README.md)（选型 JUCE 9.0.4 / C++17，
+8 轮开工顺序）。参数表起点：[`docs/PARAMETERS.md`](docs/PARAMETERS.md)，全部经 `verify_paramids` 验证。
 
 **仓库体积**：LFS 152.6 MB（免费额度 1024 MB 内）+ 普通文件 130.8 MB = **283 MB**。
 

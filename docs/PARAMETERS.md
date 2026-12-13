@@ -1,7 +1,7 @@
-# 45 个宿主参数完整定义（Rust 重构参考）
+# 45 个宿主参数完整定义（重建参考）
 
 > **来源**：`linux/src/Parameters.{h,cpp}`（已用 `verify_paramids` 验证：45 个 ParamID 与原版完全一致，顺序 0 误差）
-> **本文件是逆向成果的提炼**，`linux/` 的 C++ 实现已从仓库剔除（架构有误，后续用 Rust 重构）。
+> **本文件是逆向成果的提炼**，`linux/` 的 C++ 实现已从仓库剔除（架构有误，按 JUCE/C++17 重建，见 `Refactoring/README.md`）。
 > 原始伪代码：`docs/pseudocode/meta/00000001801AA310_setupParameters.md`
 
 ---
@@ -96,7 +96,7 @@
 
 ---
 
-## 5. Rust 重构注意
+## 5. 重建注意
 
 1. **ParamID 必须逐位一致** —— 用 JUCE 的 hashCode 算法（`31*result + char`，uint32 回绕）再 `& 0x7FFFFFFF`
 2. **注册顺序按上表** —— 不能按类型分组
