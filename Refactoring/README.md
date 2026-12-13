@@ -8,7 +8,7 @@
 |---|---|
 | 框架 | **JUCE 9.0.4**（AGPLv3 分支，与原版同版本） |
 | 语言 | **C++17** |
-| phonon | `dlopen` 运行时加载 `libphonon.so`（原版同款策略） |
+| phonon | `dlopen` 运行时加载 `libphonon.so` + 3 个真实 SOFA HRTF（原版同款策略） |
 | ~~Rust~~ | 已否决 —— 三样逐位兼容（ParamID / ValueTree 状态 / 预设）只有 JUCE 白送 |
 
 ### 为什么是 JUCE

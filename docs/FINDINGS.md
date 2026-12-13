@@ -803,3 +803,44 @@ M5 单测验证：首块输出 0（历史全 0），第 129 帧才读到 128 帧
 
 - `AUDIOCALLBACK_FULL.md` 行 430 "sub_180404D50 = 混响处理器" → 实为三通道响度表（见 D-024）
 - `AUDIOCALLBACK_FULL.md` 行 453 "block[11] 每-source 空间化状态" → 实为 6 个 biquad 计量状态块
+
+---
+
+## 2026-12-13：M7 phonon 接线复查（子代理汇编深挖）
+
+### D-041 ⭐⭐⭐ 原版内嵌 3 个 SOFA 文件，用 IPL_HRTFTYPE_SOFA 创建 HRTF
+
+之前误以为原版用 builtin HRTF。IDA `sub_180402E60` 行 410-446 铁证：
+- HRTFCreate 传 `&v75`，v75=1 = `IPL_HRTFTYPE_SOFA`（phonon.h: 0=DEFAULT, 1=SOFA）
+- sofaData = `off_1836B9E70`（PE 内嵌数据指针），sofaDataSize = 3602890
+- 三个 profile 的 size 常量：**3602890 / 36591729 / 8753320**
+- ⭐ 这三个数 = 工作区三个 .sofa 文件的精确字节数（cipic_124 / sadie_d1 / sadie_h12）
+
+⇒ 原版把 3 个 SOFA 内嵌到 PE 里，运行时从内存加载。M7 用 `load_hrtf(slot, data, size)` 对齐。
+
+### D-042 ⭐⭐ IPLBinauralEffectParams 字段纠正（interpolation vs spatialBlend）
+
+`PROCESSBLOCK_FULL.md` 行 300 写「v141=1 // spatialBlend=1.0」是错的。
+IDA 栈布局（params @ rbp+0x20）+ phonon.h:1587-1605：
+- +0/+4/+8 = direction {x,y,z}
+- +12 = **interpolation = 1（IPL_HRTFINTERPOLATION_BILINEAR）** ← v141 是这个
+- +16 = **spatialBlend = v153[322]（wet）** ← 不是恒 1.0
+- +24 = hrtf 句柄，+32 = peakDelays=NULL
+
+### D-043 ⭐⭐ 主 Binaural 输入是单声道（1ch），不是立体声 2ch
+
+反汇编 call@596-599 明确 `numChannels=1`，data[0]=a1+41436（Direct-L）。
+主 Binaural 用**单声道 Direct-L** 渲染出完整双耳 {45228(L),45740(R)}。
+反射 Binaural 输入 data[0]=a1+39720（Direct-R 的历史副本），同样 1ch → 双耳。
+这与文档「输入=立体声 Direct 输出 2ch」的描述相反。
+
+### D-044 ⭐ 单声道 direction 是 (X,Y,Z) 不旋转
+
+`__PAIR64(LODWORD(v45), LODWORD(v46))` 低 32 位=v46(X)，高 32 位=v45(Y) ⇒ direction={X,Y,Z}。
+PROCESSBLOCK_FULL.md 行 247-283 说「x=v45,y=v46」是错的（把 X/Y 弄反）。
+
+### D-045 ⭐ a1+39720 是活缓冲（反射输入），非死缓冲
+
+m4-boundary 曾说 a1+39720「只写不读」。m7-binaural 反汇编证明：
+行 518 `memmove(a1+39720, a1+41948, 0x200)` 把 Direct-R 拷到 39720，
+反射 Binaural 从 39720 读输入。**它是活的**。死的是另一个历史槽，注意区分。

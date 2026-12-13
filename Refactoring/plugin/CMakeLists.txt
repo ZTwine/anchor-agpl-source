@@ -62,6 +62,8 @@ target_sources(ANCHOR PRIVATE
     "${ANCHOR_SRC}/src/dsp/biquad.cpp"
     # M1 phonon 桥（只用 dlopen，不链接 libphonon）
     "${ANCHOR_SRC}/src/phonon/Phonon.cpp"
+    # M7 真实 phonon binaural 渲染器
+    "${ANCHOR_SRC}/src/phonon/BinauralRenderer.cpp"
     # M2 snapshot
     "${ANCHOR_SRC}/src/snapshot/Snapshot.cpp"
     # M3 motion

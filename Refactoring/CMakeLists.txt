@@ -47,6 +47,11 @@ add_library(anchor_spatial STATIC src/spatial/Spatial.cpp)
 target_include_directories(anchor_spatial PUBLIC src)
 target_link_libraries(anchor_spatial PUBLIC anchor_dsp)
 
+# ── M7：真实 phonon binaural 渲染器（依赖 M1 phonon + M4 spatial）──
+add_library(anchor_binaural STATIC src/phonon/BinauralRenderer.cpp)
+target_include_directories(anchor_binaural PUBLIC src "${PHONON_INCLUDE}")
+target_link_libraries(anchor_binaural PUBLIC anchor_phonon anchor_spatial ${CMAKE_DL_LIBS})
+
 # ── M5：engine 输出链（依赖 M0）──
 add_library(anchor_engine STATIC src/engine/OutputChain.cpp)
 target_include_directories(anchor_engine PUBLIC src)

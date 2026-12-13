@@ -8,6 +8,11 @@ target_link_libraries(test_phonon PRIVATE anchor_phonon anchor_dsp)
 add_test(NAME phonon COMMAND test_phonon)
 set_tests_properties(phonon PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
+add_executable(test_binaural test_binaural.cpp)
+target_link_libraries(test_binaural PRIVATE anchor_binaural)
+add_test(NAME binaural COMMAND test_binaural)
+set_tests_properties(binaural PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+
 add_executable(test_snapshot test_snapshot.cpp)
 target_link_libraries(test_snapshot PRIVATE anchor_snapshot)
 add_test(NAME snapshot COMMAND test_snapshot)

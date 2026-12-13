@@ -5,9 +5,54 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+
+#include <dlfcn.h>
+#include <filesystem>
+
+namespace fs = std::filesystem;
+
+// M7：设为 0 可完全关闭 phonon 集成（仅用 makeWetFallback），用于隔离 JUCE/phonon.h 冲突
+#ifndef ANCHOR_ENABLE_PHONON
+#define ANCHOR_ENABLE_PHONON 1
+#endif
 
 namespace
 {
+    // 用 dladdr 定位本 .so 所在目录（对应原版 GetModuleFileName）
+    std::string moduleDir()
+    {
+        Dl_info info{};
+        if (dladdr ((void*) &moduleDir, &info) && info.dli_fname)
+        {
+            std::error_code ec;
+            fs::path p = fs::path (info.dli_fname).parent_path();
+            if (!p.empty())
+                return fs::weakly_canonical (p, ec).string();
+        }
+        return {};
+    }
+
+    // 从 start 向上最多 8 级找 rel，返回第一个存在的路径
+    bool findUpwards (const std::string& start, const fs::path& rel, std::string& out)
+    {
+        if (start.empty()) return false;
+        fs::path dir (start);
+        // 插件 .so 位于 VST3 bundle 深层，最多向上 16 级才能到 ANCHOR.vst3 根
+        for (int i = 0; i < 16 && !dir.empty(); ++i)
+        {
+            fs::path cand = dir / rel;
+            std::error_code ec;
+            if (fs::exists (cand, ec))
+            {
+                out = cand.lexically_normal().string();
+                return true;
+            }
+            dir = dir.parent_path();
+        }
+        return false;
+    }
+
     // ── 枚举选项（PARAMETERS.md §1 / .linux-excluded/src/Parameters.h）──
     const juce::StringArray kMotionChoices{ "Static", "Linear", "Orbit", "Flyby", "Oscillation" };
     const juce::StringArray kSourceModeChoices{ "Source", "Stereo Preserve" };
@@ -165,12 +210,61 @@ void ANCHORProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     output.prepare (currentSampleRate);
     autogainSmooth = 1.0;
 
-    // 湿声延迟线最长 50 ms（替代 phonon 的短延迟/早期反射）
+    // 湿声延迟线最长 50 ms（phonon 不可用时的 fallback）
     const int maxDelay = std::max (1, (int) std::ceil (currentSampleRate * 0.05));
     wetDelayL.assign ((size_t) maxDelay, 0.0f);
     wetDelayR.assign ((size_t) maxDelay, 0.0f);
     wetDelayPos = 0;
     juce::ignoreUnused (samplesPerBlock);
+    lastProfile_ = -1;
+
+#if ANCHOR_ENABLE_PHONON
+    renderer_.reset();
+    phononLib_.reset();
+    try
+    {
+        // 1) 定位 libphonon.so：先插件目录，再向上找 build-phonon/src/core
+        const std::string mod = moduleDir();
+        std::string libPath;
+        const fs::path libRel ("build-phonon/src/core/libphonon.so");
+        if (!findUpwards (mod, libRel, libPath))
+        {
+            // 开发期 fallback（绝对路径，相对工作目录 ANCHOR.vst3）
+            if (fs::exists ("build-phonon/src/core/libphonon.so"))
+                libPath = fs::absolute ("build-phonon/src/core/libphonon.so").string();
+        }
+
+        if (!libPath.empty())
+        {
+            phononLib_ = std::make_unique<anchor::phonon::PhononLib> (libPath);
+            if (!phononLib_->ok())
+                phononLib_.reset();
+        }
+
+        // 2) SOFA 目录：插件目录的 hrtfs/，再向上找 steam-audio-4.8.1/core/data/hrtf
+        std::string sofaDir;
+        const fs::path sofaRel ("steam-audio-4.8.1/core/data/hrtf");
+        if (!findUpwards (mod, fs::path ("hrtfs"), sofaDir)
+            && !findUpwards (mod, sofaRel, sofaDir))
+        {
+            if (fs::exists ("steam-audio-4.8.1/core/data/hrtf"))
+                sofaDir = fs::absolute ("steam-audio-4.8.1/core/data/hrtf").string();
+        }
+
+        // 3) 初始化渲染器（SOFA 加载失败内部会回退 builtin HRTF，仍可出声）
+        if (phononLib_)
+        {
+            renderer_ = std::make_unique<anchor::phonon::BinauralRenderer>();
+            if (!renderer_->init (*phononLib_, (int) currentSampleRate, sofaDir))
+                renderer_.reset();
+        }
+    }
+    catch (...)   // filesystem 异常不容许炸掉音频线程
+    {
+        renderer_.reset();
+        phononLib_.reset();
+    }
+#endif
 }
 
 anchor::snapshot::HostParams ANCHORProcessor::readHostParams() const
@@ -384,17 +478,76 @@ void ANCHORProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     // ── 3. spatial：build_direct_params ──
     anchor::spatial::DirectEffectParams direct;
     anchor::spatial::build_direct_params (direct, distance);
-    juce::ignoreUnused (direct);  // TODO(phonon)：把 direct 传给 IPLDirectEffect
 
-    // ── 4. 湿声（phonon 替代）+ autoGain 平滑 ──
+    // ── 4. 湿声（真实 phonon binaural，fallback 为 makeWetFallback）+ autoGain 平滑 ──
     juce::AudioBuffer<float> wet (2, n);
     auto* wetL = wet.getWritePointer (0);
     auto* wetR = wet.getWritePointer (1);
 
-    // 声像：把世界 X 映射到 [-1,1]（半径 50 归一化）
+#if ANCHOR_ENABLE_PHONON
+    // hrtfProfile 变化 → setProfile（重建反射 Binaural）
+    const int profile = (int) p.hrtfProfile;
+    if (renderer_ && profile != lastProfile_)
+    {
+        renderer_->setProfile (profile);
+        lastProfile_ = profile;
+    }
+
+    // 源方向已归一化（distance 已知，srcX/Y/Z 为世界坐标）
+    const float invDist = 1.0f / std::fmax (distance, 1e-8f);
+    const float dirX = srcX * invDist, dirY = srcY * invDist, dirZ = srcZ * invDist;
+
+    // azimuthSmooth：M6 无平滑状态，用方位角近似（原版 v61 常为 0，θ≈8°）
+    const float azimuthSmooth = 0.0f;   // 用 0 复刻原版常见 θ≈8° 路径
+
+    const bool stereoPath = p.stereoAvailable > 0.5f;
+    bool usedPhonon = false;
+    if (renderer_ && renderer_->ready())
+    {
+        const int frame = renderer_->frameSize();
+        // phonon frameSize 固定 128；宿主 block 可能非 128 → 逐 128 块处理，尾块补零
+        for (int off = 0; off < n; off += frame)
+        {
+            const int count = std::min (frame, n - off);
+            float tmpL[128] = {}, tmpR[128] = {};
+            if (count == frame)
+            {
+                if (stereoPath)
+                    renderer_->renderStereo (tmpL, tmpR, inL + off, inR + off,
+                                             direct, dirX, dirY, dirZ, azimuthSmooth, p.wet);
+                else
+                    renderer_->renderMono (tmpL, tmpR, inL + off,
+                                           direct, dirX, dirY, dirZ, p.wet);
+            }
+            else
+            {
+                // 尾块：把有效样本拷到栈前 count 个，其余为 0
+                float inLTail[128] = {}, inRTail[128] = {};
+                std::memcpy (inLTail, inL + off, sizeof(float) * static_cast<size_t>(count));
+                std::memcpy (inRTail, inR + off, sizeof(float) * static_cast<size_t>(count));
+                if (stereoPath)
+                    renderer_->renderStereo (tmpL, tmpR, inLTail, inRTail,
+                                             direct, dirX, dirY, dirZ, azimuthSmooth, p.wet);
+                else
+                    renderer_->renderMono (tmpL, tmpR, inLTail,
+                                           direct, dirX, dirY, dirZ, p.wet);
+            }
+            std::memcpy (wetL + off, tmpL, sizeof(float) * static_cast<size_t>(count));
+            std::memcpy (wetR + off, tmpR, sizeof(float) * static_cast<size_t>(count));
+        }
+        usedPhonon = true;
+    }
+
+    if (!usedPhonon)
+    {
+#endif
+    // 声像：把世界 X 映射到 [-1,1]（半径 50 归一化）—— fallback 用
     const float panX = std::fmax (-1.0f, std::fmin (1.0f, srcX / 50.0f));
     const float panY = srcY / 50.0f;
     makeWetFallback (wetL, wetR, inL, inR, n, distance, panX, panY);
+#if ANCHOR_ENABLE_PHONON
+    }
+#endif
 
     // 响度补偿（autoGain）750ms 一阶平滑
     const float target = p.autoGain > 0.5f

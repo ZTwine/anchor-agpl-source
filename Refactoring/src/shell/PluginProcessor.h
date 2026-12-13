@@ -19,6 +19,8 @@
 #include "engine/OutputChain.h"
 #include "motion/advance.h"
 #include "motion/trajectory.h"
+#include "phonon/BinauralRenderer.h"
+#include "phonon/Phonon.h"
 #include "snapshot/Snapshot.h"
 #include "spatial/Spatial.h"
 
@@ -83,9 +85,14 @@ private:
     double                    autogainSmooth = 1.0;
     double                    currentSampleRate = 44100.0;
 
-    // 湿声延迟线（替代 phonon binaural）
+    // 湿声延迟线（phonon 不可用时的 fallback，保留 M6 行为）
     std::vector<float>        wetDelayL, wetDelayR;
     size_t                    wetDelayPos = 0;
+
+    // M7：真实 phonon binaural 渲染（dlopen libphonon.so，不链接）
+    std::unique_ptr<anchor::phonon::PhononLib>        phononLib_;
+    std::unique_ptr<anchor::phonon::BinauralRenderer> renderer_;
+    int                    lastProfile_ = -1;   // 检测 hrtfProfile 变化
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ANCHORProcessor)
 };
