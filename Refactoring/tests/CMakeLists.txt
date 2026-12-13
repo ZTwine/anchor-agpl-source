@@ -23,3 +23,7 @@ add_test(NAME trajectory COMMAND test_trajectory)
 add_executable(test_recording test_recording.cpp)
 target_link_libraries(test_recording PRIVATE anchor_motion)
 add_test(NAME recording COMMAND test_recording)
+
+add_executable(test_spatial test_spatial.cpp)
+target_link_libraries(test_spatial PRIVATE anchor_spatial)
+add_test(NAME spatial COMMAND test_spatial)
