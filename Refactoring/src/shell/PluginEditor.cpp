@@ -180,37 +180,39 @@ void SpatialView2D::paint (juce::Graphics& g)
     // 操作提示
     g.setColour (kTextDim);
     g.setFont (zhFont (10.0f));
-    g.drawText (zh ("拖动改变方位角 / 仰角 · 双击复位"),
+    g.drawText (zh ("拖动定位声源 · 滚轮调仰角 · 双击复位"),
                 juce::Rectangle<float> (4.0f, getHeight() - 14.0f, getWidth() - 8.0f, 12.0f),
                 juce::Justification::centred);
 }
 
 void SpatialView2D::setFromMouse (const juce::MouseEvent& e)
 {
-    const float dx = e.position.x - lastPos_.x;
-    const float dy = e.position.y - lastPos_.y;
-    lastPos_ = e.position;
-    if (std::fabs (dx) < 1e-6f && std::fabs (dy) < 1e-6f) return;
+    // ⭐ 绝对定位：声源球直接落到鼠标位置（跟手）
+    // 屏幕 → 世界：sx = mx - cx, sy = my - cy；scale = R / 50
+    //   x = sx / scale,  z = sy / scale（屏幕下 = +Z 向后，与 paint 一致）
+    // 反解球坐标（CARTESIAN_TO_SPHERICAL.md）：az = atan2(x, -z)，dist = hypot(x, z)
+    const auto c = centre();
+    const float R = viewRadius();
+    const float scale = R / 50.0f;
+    const float x = (e.position.x - c.x) / scale;
+    const float z = (e.position.y - c.y) / scale;
 
-    float az = readParam (apvts_, "azimuth");
-    float el = readParam (apvts_, "elevation");
-
-    az += dx * 0.4f;
-    el -= dy * 0.4f;   // 向上拖 = 仰角增大
-
-    while (az > 180.0f)  az -= 360.0f;
-    while (az < -180.0f) az += 360.0f;
-    el = juce::jlimit (-90.0f, 90.0f, el);
-
-    writeParam (apvts_, "azimuth", az);
-    writeParam (apvts_, "elevation", el);
+    // 方位角：atan2(x, -z) → 度；正前方(−Z) = 0°，右(+X) = 90°
+    float az = std::atan2 (x, -z) * 180.0f / (float) juce::MathConstants<double>::pi;
+    // 距离：径向长度，clamp 到有效范围 [0, 50]（超过 50 无额外效果，§1.0）
+    float dist = std::sqrt (x * x + z * z);
+    dist = juce::jlimit (0.0f, 50.0f, dist);
+    // 靠近中心时方位角无意义，保持原值避免抖动
+    if (std::sqrt (x * x + z * z) > 0.5f)
+        writeParam (apvts_, "azimuth", az);
+    writeParam (apvts_, "sourceDistance", dist);
     refreshFromParams();
 }
 
 void SpatialView2D::mouseDown (const juce::MouseEvent& e)
 {
-    lastPos_ = e.position;
     dragging_ = true;
+    setFromMouse (e);          // 点击即定位（不用先拖）
 }
 
 void SpatialView2D::mouseDrag (const juce::MouseEvent& e)
@@ -223,10 +225,21 @@ void SpatialView2D::mouseUp (const juce::MouseEvent&)
     dragging_ = false;
 }
 
+void SpatialView2D::mouseWheelMove (const juce::MouseEvent&,
+                                    const juce::MouseWheelDetails& wheel)
+{
+    // 滚轮调仰角（俯视图 x/z 平面无法表达 y，用滚轮独立控制）
+    float el = readParam (apvts_, "elevation");
+    el = juce::jlimit (-90.0f, 90.0f, el - wheel.deltaY * 30.0f);
+    writeParam (apvts_, "elevation", el);
+    refreshFromParams();
+}
+
 void SpatialView2D::mouseDoubleClick (const juce::MouseEvent&)
 {
     writeParam (apvts_, "azimuth", 0.0f);
     writeParam (apvts_, "elevation", 0.0f);
+    writeParam (apvts_, "sourceDistance", 1.0f);
     refreshFromParams();
 }
 
