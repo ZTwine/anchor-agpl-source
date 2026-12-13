@@ -30,6 +30,7 @@ Contents/x86_64-win/*.crash-*/
 
 # ── release 归档本体（上传到 GitHub Release，不进 git）──
 release/*.tar.gz
+Refactoring/build/
 
 # ── 隐私清理工作区（含 flatbuffers 源码包，不进 git）──
 .scrub/
