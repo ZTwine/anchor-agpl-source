@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <map>
 #include <vector>
 
 namespace
@@ -20,15 +21,25 @@ namespace
     const juce::Colour kOrange    (0xffffa54a);
 
     // 统一中文字体：优先 Noto Sans CJK SC，逐级 fallback
+    // ⭐ 缓存字体对象：构造带 fallback 链的 Font 很贵（要解析字体名），
+    //    paint 每帧调用多次，用 map 按 (size,style) 缓存，只构造一次。
     juce::Font zhFont (float size, int style = juce::Font::plain)
     {
+        static std::map<int, juce::Font> cache;
+        const int key = (int) (size * 10.0f) * 16 + (style & 0xF);
+        auto it = cache.find (key);
+        if (it != cache.end())
+            return it->second;
+
         juce::FontOptions opt (size, style);
         opt = opt.withName (juce::String::fromUTF8 ("Noto Sans CJK SC"))
                  .withFallbacks (std::vector<juce::String> {
                      juce::String::fromUTF8 ("WenQuanYi Micro Hei"),
                      juce::String::fromUTF8 ("Droid Sans Fallback"),
                      juce::String::fromUTF8 ("Sans") });
-        return juce::Font (opt);
+        juce::Font f (opt);
+        cache.emplace (key, f);
+        return f;
     }
 
     float readParam (juce::AudioProcessorValueTreeState& a, const char* id)
@@ -108,6 +119,15 @@ void SpatialView2D::updateSourcePoint()
 
 void SpatialView2D::refreshFromParams()
 {
+    // ⭐ 脏检查：只有参数真的变了才重绘（timerCallback 4Hz 会周期调用）
+    //    原版每次都 repaint，触发整个视图重绘 + 4 次字体查询
+    const float az   = readParam (apvts_, "azimuth");
+    const float el   = readParam (apvts_, "elevation");
+    const float dist = readParam (apvts_, "sourceDistance");
+    if (az == lastAz_ && el == lastEl_ && dist == lastDist_)
+        return;
+    lastAz_ = az; lastEl_ = el; lastDist_ = dist;
+
     updateSourcePoint();
     repaint();
 }
@@ -479,16 +499,23 @@ juce::String ANCHOREditor::engineStatusText() const
 
 void ANCHOREditor::timerCallback()
 {
+    // ⭐ 性能优化：只在文本真的变化时 setText（setText 会触发重绘）
     const auto s = engineStatusText();
-    statusLabel.setText (s, juce::dontSendNotification);
-    statusLabel.setColour (juce::Label::textColourId,
-                           processor.isHrtfLoaded() ? kGreen : kOrange);
+    if (statusLabel.getText() != s)
+    {
+        statusLabel.setText (s, juce::dontSendNotification);
+        statusLabel.setColour (juce::Label::textColourId,
+                               processor.isHrtfLoaded() ? kGreen : kOrange);
+    }
 
-    if (spatialView) spatialView->refreshFromParams();
+    if (spatialView) spatialView->refreshFromParams();   // 内部有脏检查
 
-    readAzimuth.setText   (zh ("方位角：") + juce::String (readParam (processor.apvts, "azimuth"),        1) + zh ("°"), juce::dontSendNotification);
-    readElevation.setText (zh ("仰角：")   + juce::String (readParam (processor.apvts, "elevation"),      1) + zh ("°"), juce::dontSendNotification);
-    readDistance.setText  (zh ("距离：")   + juce::String (readParam (processor.apvts, "sourceDistance"), 2) + zh (" 米"), juce::dontSendNotification);
+    const juce::String azText  = zh ("方位角：") + juce::String (readParam (processor.apvts, "azimuth"),        1) + zh ("°");
+    const juce::String elText  = zh ("仰角：")   + juce::String (readParam (processor.apvts, "elevation"),      1) + zh ("°");
+    const juce::String diText  = zh ("距离：")   + juce::String (readParam (processor.apvts, "sourceDistance"), 2) + zh (" 米");
+    if (readAzimuth.getText()    != azText) readAzimuth.setText   (azText, juce::dontSendNotification);
+    if (readElevation.getText()  != elText) readElevation.setText (elText, juce::dontSendNotification);
+    if (readDistance.getText()   != diText) readDistance.setText  (diText, juce::dontSendNotification);
 }
 
 void ANCHOREditor::paint (juce::Graphics& g)

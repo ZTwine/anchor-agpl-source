@@ -193,35 +193,26 @@ void BinauralRenderer::renderStereo(float* wetL, float* wetR,
     rotateY(nx, ny, nz, -theta, mx, my, mz);
     rotateY(nx, ny, nz, +theta, rx, ry, rz);
 
-    // ── 栈上 deinterleaved buffer ──
-    float inBufL[128], inBufR[128];
-    float dirL[128], dirR[128];
-    float mainL[128], mainR[128], reflL[128], reflR[128];
-    std::memcpy(inBufL, inL, sizeof(float) * static_cast<size_t>(n));
-    std::memcpy(inBufR, inR, sizeof(float) * static_cast<size_t>(n));
-    std::memset(dirL, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(dirR, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(mainL, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(mainR, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(reflL, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(reflR, 0, sizeof(float) * static_cast<size_t>(n));
-
-    float* inPtrs2[2]  = { inBufL, inBufR };
-    float* dirPtrs2[2] = { dirL, dirR };
-    float* mainPtrs[2] = { mainL, mainR };
-    float* reflPtrs[2] = { reflL, reflR };
-    float* onePtr[1]   = { dirL };
-    float* reflOnePtr[1]= { dirR };
+    // ── 预分配缓冲（性能优化：不再每 block 在栈上 memset/拷贝）──
+    Scratch& s = scratch_;
+    std::memcpy(s.inL, inL, sizeof(float) * static_cast<size_t>(n));
+    std::memcpy(s.inR, inR, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.dirL,  0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.dirR,  0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.mainL, 0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.mainR, 0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.reflL, 0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.reflR, 0, sizeof(float) * static_cast<size_t>(n));
 
     IPLAudioBuffer in2{}, dir2{}, mainOut{}, reflOut{};
-    in2.numChannels = 2;  in2.numSamples = n;  in2.data = inPtrs2;
-    dir2.numChannels = 2; dir2.numSamples = n; dir2.data = dirPtrs2;
-    mainOut.numChannels = 2; mainOut.numSamples = n; mainOut.data = mainPtrs;
-    reflOut.numChannels = 2; reflOut.numSamples = n; reflOut.data = reflPtrs;
+    in2.numChannels = 2;  in2.numSamples = n;  in2.data = s.inPtrs2;
+    dir2.numChannels = 2; dir2.numSamples = n; dir2.data = s.dirPtrs2;
+    mainOut.numChannels = 2; mainOut.numSamples = n; mainOut.data = s.mainPtrs;
+    reflOut.numChannels = 2; reflOut.numSamples = n; reflOut.data = s.reflPtrs;
 
     IPLAudioBuffer mainIn{}, reflIn{};
-    mainIn.numChannels = 1; mainIn.numSamples = n; mainIn.data = onePtr;
-    reflIn.numChannels = 1; reflIn.numSamples = n; reflIn.data = reflOnePtr;
+    mainIn.numChannels = 1; mainIn.numSamples = n; mainIn.data = s.onePtr;
+    reflIn.numChannels = 1; reflIn.numSamples = n; reflIn.data = s.reflOnePtr;
 
     IPLDirectEffectParams dp{};
     makeDirectParams(dp, direct);
@@ -244,8 +235,8 @@ void BinauralRenderer::renderStereo(float* wetL, float* wetR,
     // 4) 25% 混合
     for (int i = 0; i < n; ++i)
     {
-        wetL[i] = (reflL[i] + mainL[i]) * 0.25f;
-        wetR[i] = (reflR[i] + mainR[i]) * 0.25f;
+        wetL[i] = (s.reflL[i] + s.mainL[i]) * 0.25f;
+        wetR[i] = (s.reflR[i] + s.mainR[i]) * 0.25f;
     }
 }
 
@@ -260,19 +251,17 @@ void BinauralRenderer::renderMono(float* wetL, float* wetR, const float* in,
     const float inv = 1.0f / std::fmax(mag, 1e-8f);
     const float nx = srcX * inv, ny = srcY * inv, nz = srcZ * inv;
 
-    float monoIn[128], dirMono[128], bL[128], bR[128];
-    std::memcpy(monoIn, in, sizeof(float) * static_cast<size_t>(n));
-    std::memset(dirMono, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(bL, 0, sizeof(float) * static_cast<size_t>(n));
-    std::memset(bR, 0, sizeof(float) * static_cast<size_t>(n));
+    // ── 预分配缓冲（性能优化）──
+    MonoScratch& s = monoScratch_;
+    std::memcpy(s.in,  in, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.dir, 0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.bL,  0, sizeof(float) * static_cast<size_t>(n));
+    std::memset(s.bR,  0, sizeof(float) * static_cast<size_t>(n));
 
-    float* oneIn[1]  = { monoIn };
-    float* oneDir[1] = { dirMono };
-    float* outPtrs[2]= { bL, bR };
     IPLAudioBuffer in1{}, dir1{}, bout{};
-    in1.numChannels = 1; in1.numSamples = n; in1.data = oneIn;
-    dir1.numChannels = 1; dir1.numSamples = n; dir1.data = oneDir;
-    bout.numChannels = 2; bout.numSamples = n; bout.data = outPtrs;
+    in1.numChannels = 1; in1.numSamples = n; in1.data = s.oneIn;
+    dir1.numChannels = 1; dir1.numSamples = n; dir1.data = s.oneDir;
+    bout.numChannels = 2; bout.numSamples = n; bout.data = s.outPtrs;
 
     IPLDirectEffectParams dp{};
     makeDirectParams(dp, direct);
@@ -287,8 +276,8 @@ void BinauralRenderer::renderMono(float* wetL, float* wetR, const float* in,
 
     for (int i = 0; i < n; ++i)
     {
-        wetL[i] = bL[i] * 0.5f;
-        wetR[i] = bR[i] * 0.5f;
+        wetL[i] = s.bL[i] * 0.5f;
+        wetR[i] = s.bR[i] * 0.5f;
     }
 }
 

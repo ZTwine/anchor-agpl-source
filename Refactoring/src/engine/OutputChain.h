@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cmath>
 
 namespace anchor::engine
 {
@@ -109,6 +110,13 @@ struct OutputProcessor
     float dryRingR[128]{};        // a1+46764
     int ringPos = 0;              // a1+47552
 
+    // ── 性能缓存（prepare 时算一次，避免每样本重复超越函数）──
+    double sampleRate_ = 48000.0;
+    float coef20_   = 0.0f;       // 1 - exp(-1/(sr*0.02))  通用 20ms 系数
+    float duckRate_ = 0.0f;       // 1/(0.015*sr)
+    float cachedGain_ = 1.0f;     // 10^(dB/20)，仅 dB 变化时重算
+    float lastGainDb_ = NAN;      // NaN 强制首次计算
+
     void prepare(double sampleRate);
 
     // 处理一个样本。
@@ -116,9 +124,10 @@ struct OutputProcessor
     //   spatialL/spatialR = processBlock 写的湿声（a1+45228/45740）
     //   返回写出的 outL/outR
     // 门控: bypass(36), mono(39), duckMain(42), duckGate2(40), duckGate3(41), motion(48), hasHrtf
+    // ⚠️ sampleRate 由 prepare() 缓存，不再每样本传入（原先每样本算 exp/pow/duck rate）
     void processOne(float& outL, float& outR,
                     float inL, float inR, float spatialL, float spatialR,
-                    const SnapshotGates& g, double sampleRate);
+                    const SnapshotGates& g);
 };
 
 } // namespace anchor::engine

@@ -594,7 +594,7 @@ void ANCHORProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     auto* outR = buffer.getNumChannels() > 1 ? buffer.getWritePointer (1) : outL;
     for (int i = 0; i < n; ++i)
         output.processOne (outL[i], outR[i],
-                           inL[i], inR[i], wetL[i], wetR[i], g, sr);
+                           inL[i], inR[i], wetL[i], wetR[i], g);
 }
 
 //==============================================================================

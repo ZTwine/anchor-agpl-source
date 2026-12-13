@@ -90,6 +90,13 @@ float duck_ramp(float& state, bool active, float rate)
 
 void OutputProcessor::prepare(double sampleRate)
 {
+    sampleRate_ = sampleRate > 0.0 ? sampleRate : 48000.0;
+    // ⭐ 每样本原本要算的常数，这里一次算好（性能优化）
+    coef20_   = (float) (1.0 - std::exp(-1.0 / (sampleRate_ * 0.02)));
+    duckRate_ = duck_rate_default(sampleRate_);
+    cachedGain_ = 1.0f;
+    lastGainDb_ = NAN;           // 强制首次重算增益
+
     rms.reset();
     wetFade.state = 1.0f;        // a1+47524 初值 1.0
     outGain.state = 1.0f;        // a1+43896
@@ -103,9 +110,9 @@ void OutputProcessor::prepare(double sampleRate)
 
 void OutputProcessor::processOne(float& outL, float& outR,
                                  float inL, float inR, float spatialL, float spatialR,
-                                 const SnapshotGates& g, double sampleRate)
+                                 const SnapshotGates& g)
 {
-    const float coef20 = (float) (1.0 - std::exp(-1.0 / (sampleRate * 0.02)));
+    const float coef20 = coef20_;
     const int idx = ringPos;
 
     // ── 输入环形缓冲：读历史干声，写当前 ──
@@ -122,8 +129,13 @@ void OutputProcessor::processOne(float& outL, float& outR,
 
     // ── ② 输出增益平滑 ──
     // 非 bypass: 目标 = 10^(dB/20); bypass: 目标 = RMS wet（这里用 1.0 近似）
-    const float gainTarget = g.bypass ? rms.wet
-                                      : (float) std::pow(10.0, g.outputGainDb / 20.0);
+    // ⭐ pow(10,dB/20) 只在 dB 变化时算（原来每样本算一次）
+    if (!g.bypass && g.outputGainDb != lastGainDb_)
+    {
+        cachedGain_ = (float) std::pow(10.0, g.outputGainDb / 20.0);
+        lastGainDb_ = g.outputGainDb;
+    }
+    const float gainTarget = g.bypass ? rms.wet : cachedGain_;
     const float env = outGain.step(gainTarget, coef20);
     L *= env;
     R *= env;
@@ -137,12 +149,12 @@ void OutputProcessor::processOne(float& outL, float& outR,
 
     // ── ④ RMS 累加（用 0.5 能量）+ 每 128 autoGain ──
     const double inPow = ((double) dryL * dryL + (double) dryR * dryR) * 0.5;
-    rms.accumulate(inPow, ((double) L * L + (double) R * R) * 0.5, sampleRate);
+    rms.accumulate(inPow, ((double) L * L + (double) R * R) * 0.5, sampleRate_);
 
     // ⚠️ v91/v92（L-wet*dry）只进遥测，不改音频 —— 不在这里做
 
     // ── ⑤ Ducking#1：软削波结果渐入混入 ──
-    const float rate = duck_rate_default(sampleRate);
+    const float rate = duckRate_;   // ⭐ prepare 时算好，不再每样本算
     const float s1 = duck_ramp(duckState1, g.duckMain && g.duckGate2, rate);
     if (s1 > 0.0f)
     {

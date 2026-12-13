@@ -120,7 +120,7 @@ int main()
       g.motionEnabled=true; g.outputGainDb=0.0f;
       // 湿声=干声=常数，wetfade 初值1 → 输出≈输入（增益包络平滑从1起步）
       float L,R;
-      for(int i=0;i<4;++i) p.processOne(L,R,0.5f,0.5f,0.5f,0.5f,g,48000.0);
+      for(int i=0;i<4;++i) p.processOne(L,R,0.5f,0.5f,0.5f,0.5f,g);
       CHECK(!std::isnan(L)&&!std::isnan(R));
       CHECK(FloatBetween(L,0.4f,0.6f)); }
     GROUP("11 · OutputProcessor 无 HRTF 直通干声（延迟一整块）");
@@ -128,22 +128,22 @@ int main()
       SnapshotGates g{}; g.hasHrtf=false; g.wet=1.0f; g.outputGainDb=0.0f;
       float L,R;
       // dry 用环形缓冲旧值 → 第一块输出 0（历史干声全 0）
-      p.processOne(L,R,0.3f,-0.3f,0.9f,0.9f,g,48000.0);
+      p.processOne(L,R,0.3f,-0.3f,0.9f,0.9f,g);
       CHECK(FloatBetween(L,-0.01f,0.01f));   // 延迟一块：首帧为 0
       // 跑满 128 帧（填满环形）后，输出应为 128 帧前的输入 0.3/-0.3
-      for(int i=1;i<130;++i) p.processOne(L,R,0.3f,-0.3f,0.9f,0.9f,g,48000.0);
+      for(int i=1;i<130;++i) p.processOne(L,R,0.3f,-0.3f,0.9f,0.9f,g);
       CHECK(FloatBetween(L,0.2f,0.4f)); CHECK(FloatBetween(R,-0.4f,-0.2f)); }
     GROUP("12 · OutputProcessor 软削波生效（motionEnabled&&!bypass）");
     { OutputProcessor p; p.prepare(48000.0);
       SnapshotGates g{}; g.hasHrtf=true; g.wet=1.0f; g.outputGainDb=0.0f;
       g.motionEnabled=true; g.bypass=false;
       float L,R;
-      p.processOne(L,R,0.0f,0.0f,2.0f,2.0f,g,48000.0);
+      p.processOne(L,R,0.0f,0.0f,2.0f,2.0f,g);
       CHECK(L<1.01f);   // 2.0 被削到 ~1.0
       // 关闭 motionEnabled → 不削
       OutputProcessor p2; p2.prepare(48000.0);
       g.motionEnabled=false;
-      p2.processOne(L,R,0.0f,0.0f,2.0f,2.0f,g,48000.0);
+      p2.processOne(L,R,0.0f,0.0f,2.0f,2.0f,g);
       CHECK(L>1.5f); }
 
     printf("\n════════════════════════════════════\n");

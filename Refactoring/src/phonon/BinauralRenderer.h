@@ -83,6 +83,31 @@ private:
 
     // 复用一个 BinauralEffectParams，每次只改 direction / hrtf / spatialBlend。
     IPLBinauralEffectParams bparams_{};
+
+    // ── 性能优化（阶段 3）：渲染缓冲预分配一次，避免每 block 在栈上
+    //    memset 8×128 float + 栈拷贝。实时线程零分配。
+    struct Scratch
+    {
+        float inL[128]{}, inR[128]{};      // 输入（拷贝到对齐缓冲）
+        float dirL[128]{}, dirR[128]{};    // Direct 输出
+        float mainL[128]{}, mainR[128]{};  // 主 Binaural 输出
+        float reflL[128]{}, reflR[128]{};  // 反射 Binaural 输出
+        float* inPtrs2[2]  { inL, inR };
+        float* dirPtrs2[2] { dirL, dirR };
+        float* mainPtrs[2] { mainL, mainR };
+        float* reflPtrs[2] { reflL, reflR };
+        float* onePtr[1]   { dirL };
+        float* reflOnePtr[1]{ dirR };
+    };
+    Scratch scratch_{};   // 立体声
+    struct MonoScratch
+    {
+        float in[128]{}, dir[128]{}, bL[128]{}, bR[128]{};
+        float* oneIn[1]   { in };
+        float* oneDir[1]  { dir };
+        float* outPtrs[2] { bL, bR };
+    };
+    MonoScratch monoScratch_{};
 };
 
 } // namespace anchor::phonon

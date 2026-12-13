@@ -47,6 +47,8 @@ private:
     float srcX_ = 0.0f, srcY_ = 0.0f, srcZ_ = -1.0f; // 世界坐标（米）
     juce::Point<float> lastPos_;
     bool dragging_ = false;
+    // 脏检查缓存（性能优化：参数没变就不重绘）
+    float lastAz_ = NAN, lastEl_ = NAN, lastDist_ = NAN;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SpatialView2D)
 };
