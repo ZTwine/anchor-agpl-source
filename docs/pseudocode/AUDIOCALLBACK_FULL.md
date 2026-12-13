@@ -501,7 +501,7 @@ if (v35) {
 | autoGain 斜坡（armed 机制） | 行 345-375 | 无 | ❌ 缺 |
 | 增益交叉淡入（wet/dry） | 行 376-395 | 简单混合 | ❌ 错 |
 | **软削波（tanh，0.95/0.05）** | 行 396-420 | 无 | ❌ 缺 |
-| **autoGain = sqrt(outRMS/inRMS)** | 行 443-470 | 用了死代码的响度补偿 | ❌ 错 |
+| **autoGain = sqrt(outRMS/inRMS)** | 行 443-470 | ⚠️ 两者是不同机制：此为 RMS 跟踪（恒活，用于减干声匹配）；响度补偿 `powf(d,0.18)*2.8`（autoGain 参数门控，默认开）在 processBlock 行 614-649 —— 见 FINDINGS.md D-024/D-025 | ❌ 错 |
 | 减干声（wet 混合） | 行 471-472 | 无 | ❌ 缺 |
 | ducking × 2 | 行 473-518 | 无 | ❌ 缺 |
 | monoMonitor 平滑混合 | 行 519-539 | 无 | ❌ 缺 |
