@@ -153,6 +153,7 @@ tar -xzf ANCHOR-1.0.0-IDA-database.tar.gz -C Contents/x86_64-win/
 
 逆向分析由 **ZTwine** 发起与整理，过程中由 **MiniMax**、**GLM**、**DeepSeek** 三个模型
 实质参与（伪代码阅读、公式核对、结构推断、文档撰写）。
+**感谢人工智能技术的发展，让我如愿以偿的当上了计算机民科。**
 
 各模型的具体贡献分工见 [`CREDITS.md`](CREDITS.md)。
 
