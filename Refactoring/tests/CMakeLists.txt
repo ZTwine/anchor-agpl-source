@@ -11,3 +11,15 @@ set_tests_properties(phonon PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE
 add_executable(test_snapshot test_snapshot.cpp)
 target_link_libraries(test_snapshot PRIVATE anchor_snapshot)
 add_test(NAME snapshot COMMAND test_snapshot)
+
+add_executable(test_motion test_motion.cpp)
+target_link_libraries(test_motion PRIVATE anchor_motion)
+add_test(NAME motion COMMAND test_motion)
+
+add_executable(test_trajectory test_trajectory.cpp)
+target_link_libraries(test_trajectory PRIVATE anchor_motion)
+add_test(NAME trajectory COMMAND test_trajectory)
+
+add_executable(test_recording test_recording.cpp)
+target_link_libraries(test_recording PRIVATE anchor_motion)
+add_test(NAME recording COMMAND test_recording)

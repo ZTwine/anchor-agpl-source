@@ -31,6 +31,17 @@ add_library(anchor_snapshot STATIC src/snapshot/Snapshot.cpp)
 target_include_directories(anchor_snapshot PUBLIC src)
 target_link_libraries(anchor_snapshot PUBLIC anchor_dsp)
 
+# ── M3：motion（依赖 M0 坐标转换）──
+add_library(anchor_motion STATIC
+    src/motion/easing.cpp
+    src/motion/custom_path.cpp
+    src/motion/advance.cpp
+    src/motion/trajectory.cpp
+    src/motion/recording.cpp
+)
+target_include_directories(anchor_motion PUBLIC src)
+target_link_libraries(anchor_motion PUBLIC anchor_dsp)
+
 # ── 测试 ──
 enable_testing()
 add_subdirectory(tests)

@@ -669,3 +669,47 @@ M2 初版按 4 字节 float 写，单测暴露后修正（测试基准来自行 
 91 项单测逐字节覆盖。
 
 **教训**："完整清单"必须核对函数末尾 —— Hex-Rays 的尾部写入容易被截断在文档化时遗漏。
+
+---
+
+## 2026-12-13：M3 重写复查（边写边验 + 双子代理汇编深挖）
+
+### D-029 ⭐⭐⭐ 录制采样：0.38 平滑在【追加】路径，不是"不追加"路径
+
+`RECORDING.md` §2.2.1 写"<10ms 且位移≤0.15 时平滑最后一个点但不追加"。
+IDA `sub_18034D790` 反编译（LABEL_14 公共追加块）证明：
+- 0.38 低通位于**所有追加路径的公共块**内
+- 满足追加条件（空缓冲 / ≥10ms / 位移>0.15）时，若缓冲非空就先 `last + (pos-last)*0.38` 再写
+- "<10ms 且位移≤0.15" 分支是**空操作**（既不追加也不平滑）
+
+**⇒ 所有写入的采样点都经 0.38 低通**。静止时每 10ms 追加一个逐渐逼近目标的平滑点。
+常量 0.38f = `0x3EC28F5C` @ 0x18048F6F0（IDA 原始字节核对 ✅）。
+
+### D-030 ⭐⭐ 简化输出是【相对末点偏移】，阈值 0.05f
+
+`sub_180406AA0` + `sub_180406150`（时间参数化 Douglas-Peucker）：
+- 输出节点 = `{dx,dy,dz,tNorm}`，**xyz 相对录制最后位置**，不是绝对坐标
+  （与预设 `coordinateSpace="offset-from-path-origin"` 一致；消费端需加回原点）
+- 简化容差硬编码 **0.05f**（`0x3D4CCCCD` @ 0x180439B50），非"调用方任意给"
+- 垂距是**时间参数化**的（u = (ti-t0)/(t1-t0)），不是标准几何垂距
+- 终止：maxD≤0.05 / len≥64 / 无段可查；防除零 dt=max(t1-t0,1e-6)
+- 关键帧抽取阈值 0.02f（`0x3CA3D70A`），逐点扫描（非文档说的步长3）；duration 下限 0.125s
+
+### D-031 ⭐⭐ 轨迹求值的字段索引与易错点（sub_180407E30）
+
+Hex-Rays 把 MotionState 声明为 `int*`，混用 float/QWORD/byte cast，极易误读。
+以汇编字节偏移为准：`[0]type [6]scale [7]duration [8]radius [9]height [10]heading [11]closest
+[12..14]start [15..17]end [19]orbitStart [20]orbitTilt [22]playback [23]easing
+[30]radiusEnd [31]heightEnd [32]turns [33]sweepEnd [34]figureWidth [39]initPhaseOff`。
+
+易错点（全部汇编核对）：
+1. Flyby(3) 的 `g=tanh((2s-1)*1.4)*0.5/tanh(1.4)+0.5` 全 double（1.4=`0x3FF666...6666`）
+2. closest 只偏移 XZ 平面，不碰 y；L≤1e-5 时 `x=xb+closest`
+3. FigureEight(9) 用 `sin(2ω)*figureWidth*0.5`（2ω 不是 ω，×0.5 不是 ×2）
+4. Linear(1) 用重塑后的 v，Oscillation(4) 用原始 e（别混）
+5. Spiral/Helix 走 `×360×π÷180`（与 ×2π 差 1 ulp）
+6. 尾部 tilt(X)→heading(Y)→scale，顺序不可换；scale clamp[0.1,3]，**NaN→0.1**
+7. Static(0) 在 sub_180407E30 恒返回 (0,0,0)，真实位置由 compose3D 补
+
+常量全部 IDA 位模式核对：2π=`0x401921FB54442D18`、π=`0x400921FB54442D18`、
+度转弧=`0x3C8EFA35`、1e-5f Flyby=`0x3727C5AC`。
