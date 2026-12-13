@@ -8,6 +8,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # ⚠️ 禁 fast-math：原版位模式断言（0xBE99999A 等）依赖 IEEE 754 精确语义
 add_compile_options(-O2 -fno-fast-math -ffp-contract=off)
 
+# Steam Audio 头文件路径（只用类型定义，函数走 dlopen，不链接）
+set(PHONON_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../steam-audio-4.8.1/fmod/include")
+
 # ── M0：dsp 纯函数静态库（零 JUCE 依赖）──
 add_library(anchor_dsp STATIC
     src/dsp/distance.cpp
@@ -17,6 +20,11 @@ add_library(anchor_dsp STATIC
     src/dsp/biquad.cpp
 )
 target_include_directories(anchor_dsp PUBLIC src)
+
+# ── M1：phonon dlopen 桥 ──
+add_library(anchor_phonon STATIC src/phonon/Phonon.cpp)
+target_include_directories(anchor_phonon PUBLIC src "${PHONON_INCLUDE}")
+target_link_libraries(anchor_phonon PUBLIC ${CMAKE_DL_LIBS})
 
 # ── 测试 ──
 enable_testing()
