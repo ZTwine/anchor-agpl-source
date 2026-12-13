@@ -27,3 +27,7 @@ add_test(NAME recording COMMAND test_recording)
 add_executable(test_spatial test_spatial.cpp)
 target_link_libraries(test_spatial PRIVATE anchor_spatial)
 add_test(NAME spatial COMMAND test_spatial)
+
+add_executable(test_engine test_engine.cpp)
+target_link_libraries(test_engine PRIVATE anchor_engine)
+add_test(NAME engine COMMAND test_engine)

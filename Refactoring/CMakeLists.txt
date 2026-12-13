@@ -47,6 +47,11 @@ add_library(anchor_spatial STATIC src/spatial/Spatial.cpp)
 target_include_directories(anchor_spatial PUBLIC src)
 target_link_libraries(anchor_spatial PUBLIC anchor_dsp)
 
+# ── M5：engine 输出链（依赖 M0）──
+add_library(anchor_engine STATIC src/engine/OutputChain.cpp)
+target_include_directories(anchor_engine PUBLIC src)
+target_link_libraries(anchor_engine PUBLIC anchor_dsp)
+
 # ── 测试 ──
 enable_testing()
 add_subdirectory(tests)
