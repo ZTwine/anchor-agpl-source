@@ -2,11 +2,14 @@
 
 本目录的 `.tar.gz` **不进 git**（见 `.gitignore`），需手动上传到 GitHub Release。
 
+> **状态（2026-12-13）**：归档已上传至 `v1.0.0` Release（220,788,019 bytes，已有下载记录），
+> **本地副本已清理**。如需重建，见本文末「重新生成归档」。
+
 ## 文件
 
 | 文件 | 大小 | 进 git | 说明 |
 |---|---|---|---|
-| `ANCHOR-1.0.0-IDA-database.tar.gz` | 211 MB | ❌ | IDA Pro 9.4 数据库（原始 1074 MB） |
+| `ANCHOR-1.0.0-IDA-database.tar.gz` | 211 MB | ❌ | IDA Pro 9.4 数据库（原始 1074 MB）—— **已上传，本地已删** |
 | `SHA256SUMS` | 99 B | ✅ | 校验清单 |
 | `README.md` | 本文件 | ✅ | 说明 |
 

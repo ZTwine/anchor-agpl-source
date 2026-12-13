@@ -30,6 +30,9 @@ Contents/x86_64-win/*.crash-*/
 
 # ── release 归档本体（上传到 GitHub Release，不进 git）──
 release/*.tar.gz
+# Steam Audio 重编时自动解压的 Unity/Unreal 插件副本（源码已在 core/ 里）
+steam-audio-4.8.1/unity/
+steam-audio-4.8.1/unreal/
 Refactoring/build/
 Refactoring/plugin/build/
 
