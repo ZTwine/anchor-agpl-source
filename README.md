@@ -22,6 +22,7 @@
 | `WHY_THIS_REPO.md` | ⭐ **原版违反 AGPL 的事实与本仓库的正当性依据** |
 | `CREDITS.md` | ⭐ **贡献者与 AI 模型致谢**（含各模型的具体贡献分工） |
 | `Refactoring/` | ⭐ **重建规划**（选型 JUCE 9.0.4 / C++17 + 8 轮开工顺序，尚未开工） |
+| `dist/ANCHOR.vst3` | 可部署 VST3 包（ANCHOR.so + 3 SOFA + libphonon.so） |
 | `docs/PARAMETERS.md` | ⭐ **45 个参数完整定义**（ID/范围/默认值/skew/顺序）—— 重建直接可用 |
 | `JUCE-9.0.4/` | JUCE 框架（AGPLv3 分支，原版所用版本） |
 | `steam-audio-4.8.1/` | Steam Audio（原版动态加载的 `phonon` 库源码） |

@@ -1,7 +1,55 @@
 # ANCHOR 逆向项目 — 状态快照
 
-**生成时间**：2026-12-03 23:45
+**最后更新**：2026-12-13 18:15（M7 收官）
 **工作目录**：`.`
+
+---
+
+## ⭐⭐⭐ 最新状态（2026-12-13）—— 逆向 + 重建全部收官
+
+### 一句话
+
+ANCHOR 1.0.0 **逆向 100% 完成**（759 函数 / 489,649 字节 / 68 公式），
+并按逆向结果**重建出可编译的 Linux VST3**（M0–M7 八模块），
+接有**真实 Steam Audio HRTF 双耳渲染**。
+
+### 重构成果（`Refactoring/`）
+
+| 模块 | 内容 | 验证 |
+|---|---|---|
+| M0 dsp | 距离律/空气吸收/软削波/坐标/梳状/biquad | 118 项 |
+| M1 phonon | dlopen 13 函数 + Context/HRTF/Effect | 59 项 |
+| M2 snapshot | 350-float 快照 + init 25 项 | 91 项 |
+| M3 motion | 9 轨迹 + 相位推进 + 录制 + DP 简化 | 128 项 |
+| M4 spatial | DirectEffect 44B + 立体声旋转 + 25% 混合 | 34 项 |
+| M5 engine | 输出链（交叉淡入/软削波/RMS/ducking/mono）| 38 项 |
+| M6 shell | JUCE 插件壳 + 45 参数 + WONDRIFT 状态 | 190 项 |
+| M7 phonon 接线 | 真实 SOFA HRTF + 主/反射双 Binaural | 9 项 |
+
+**合计 667 项测试，`ctest` 11/11 全过。**
+
+### 可编译产物
+
+```
+Refactoring/plugin/build/ANCHOR_artefacts/Release/VST3/ANCHOR.vst3/
+  Contents/x86_64-linux/ANCHOR.so  6.7MB
+  moduleinfo: ANCHOR / 1.0.0 / CROSSAXIS / Fx|Fx Spatial / VST3.8.0
+  DT_NEEDED 无 libphonon（保持 dlopen，与原版一致）
+```
+
+真实 HRTF 生效：`test_binaural` 冲激 peakL=0.057 / peakR=0.147，builtinFallback=0。
+
+### 剩余（非逆向轮）
+
+1. **UI** —— 用户自绘，接口约束在 `docs/UI_INTERFACE.md`
+2. **音频对拍** —— Wine 跑原版拿基准逐样本对比（终验，尚未做）
+3. 可选：`azimuthSmooth` 动态化（当前固定 θ≈8°，原版 8°~48°）
+
+### 关键记录
+
+- 累计修正 45 个逆向发现（D-001~D-045），见 `docs/FINDINGS.md`
+- 每轮验证报告 `Refactoring/VERIFY_M0.md` ~ `VERIFY_M7.md`
+- 原版违反 AGPL 的事实 + 本仓库正当性见 `WHY_THIS_REPO.md`
 
 ---
 
