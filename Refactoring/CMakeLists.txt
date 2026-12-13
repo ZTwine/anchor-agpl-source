@@ -26,6 +26,11 @@ add_library(anchor_phonon STATIC src/phonon/Phonon.cpp)
 target_include_directories(anchor_phonon PUBLIC src "${PHONON_INCLUDE}")
 target_link_libraries(anchor_phonon PUBLIC ${CMAKE_DL_LIBS})
 
+# ── M2：snapshot（依赖 M0 坐标转换）──
+add_library(anchor_snapshot STATIC src/snapshot/Snapshot.cpp)
+target_include_directories(anchor_snapshot PUBLIC src)
+target_link_libraries(anchor_snapshot PUBLIC anchor_dsp)
+
 # ── 测试 ──
 enable_testing()
 add_subdirectory(tests)
