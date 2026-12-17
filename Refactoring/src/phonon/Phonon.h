@@ -90,8 +90,12 @@ public:
     IPLBinauralEffect binaural(int slot) const { return binaurals_[slot]; }
     IPLDirectEffect direct(int slot) const { return directs_[slot]; }
 
-    // 反射用 Binaural（只有 1 槽，原版 a1+6344）
-    IPLBinauralEffect reflectionBinaural() const { return reflection_; }
+    // 反射用 Binaural（原版 1 槽；重写版按 profile 各建 1 个，切换 profile 时不再重建）
+    IPLBinauralEffect reflectionBinaural() const { return reflection_[reflectionSlot_]; }
+    IPLBinauralEffect reflectionBinauralFor(int hrtfSlot) const
+    {
+        return (hrtfSlot >= 0 && hrtfSlot < kNumProfiles) ? reflection_[hrtfSlot] : nullptr;
+    }
     bool create_reflection_binaural(int hrtfSlot);
 
     static constexpr int kNumProfiles = 3;
@@ -103,7 +107,8 @@ private:
     IPLHRTF hrtfs_[kNumProfiles] = { nullptr, nullptr, nullptr };
     IPLBinauralEffect binaurals_[kNumProfiles] = { nullptr, nullptr, nullptr };
     IPLDirectEffect directs_[kNumProfiles] = { nullptr, nullptr, nullptr };
-    IPLBinauralEffect reflection_ = nullptr;
+    IPLBinauralEffect reflection_[kNumProfiles] = { nullptr, nullptr, nullptr };
+    int reflectionSlot_ = 0;
     bool ok_ = false;
     std::string error_;
 };

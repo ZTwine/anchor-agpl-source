@@ -107,3 +107,39 @@ target_link_libraries(ANCHOR PRIVATE
     juce::juce_recommended_warning_flags
     ${CMAKE_DL_LIBS}
 )
+
+# ── M9 处理器级测试（参数映射 + 音频冒烟）──
+# 复用插件共享代码静态库（含 JUCE 模块），避免重复编译 JUCE
+option(ANCHOR_BUILD_PROCESSOR_TESTS "Build ANCHOR processor tests" ON)
+if(ANCHOR_BUILD_PROCESSOR_TESTS)
+    add_executable(test_processor_params
+        "${ANCHOR_SRC}/tests/test_processor_params.cpp"
+    )
+    target_include_directories(test_processor_params PRIVATE
+        "${ANCHOR_SRC}/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../steam-audio-4.8.1/fmod/include"
+    )
+    target_compile_definitions(test_processor_params PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0
+        JUCE_REPORT_APP_USAGE=0
+    )
+    target_link_libraries(test_processor_params PRIVATE
+        ANCHOR
+        juce::juce_audio_processors
+        juce::juce_audio_basics
+        juce::juce_core
+        juce::juce_data_structures
+        juce::juce_events
+        juce::juce_gui_basics
+        juce::juce_graphics
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        ${CMAKE_DL_LIBS}
+    )
+    enable_testing()
+    add_test(NAME processor_params COMMAND test_processor_params
+             WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+endif()

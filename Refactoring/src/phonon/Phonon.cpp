@@ -94,9 +94,9 @@ Session::~Session()
         return;
 
     // 逆序释放（原版清理段）
-    if (reflection_)     lib_.BinauralEffectRelease(&reflection_);
     for (int i = 0; i < kNumProfiles; ++i)
     {
+        if (reflection_[i]) lib_.BinauralEffectRelease(&reflection_[i]);
         if (directs_[i])   lib_.DirectEffectRelease(&directs_[i]);
         if (binaurals_[i]) lib_.BinauralEffectRelease(&binaurals_[i]);
         if (hrtfs_[i])     lib_.HRTFRelease(&hrtfs_[i]);
@@ -191,17 +191,18 @@ bool Session::create_reflection_binaural(int hrtfSlot)
 {
     if (!ok_ || hrtfSlot < 0 || hrtfSlot >= kNumProfiles || !hrtfs_[hrtfSlot])
         return false;
-    if (reflection_)
-        lib_.BinauralEffectRelease(&reflection_);
+    if (reflection_[hrtfSlot])
+        lib_.BinauralEffectRelease(&reflection_[hrtfSlot]);
 
-    // 原版：反射 Binaural 只有 1 槽（a1+6344），复用主 HRTF
+    // 每个 HRTF profile 一个独立反射 Binaural；切换 profile 只改指针，不再重建
     IPLBinauralEffectSettings bs{};
     bs.hrtf = hrtfs_[hrtfSlot];
-    if (lib_.BinauralEffectCreate(ctx_, &audio_, &bs, &reflection_) != IPL_STATUS_SUCCESS)
+    if (lib_.BinauralEffectCreate(ctx_, &audio_, &bs, &reflection_[hrtfSlot]) != IPL_STATUS_SUCCESS)
     {
         error_ = "reflection BinauralEffectCreate failed";
         return false;
     }
+    reflectionSlot_ = hrtfSlot;
     return true;
 }
 

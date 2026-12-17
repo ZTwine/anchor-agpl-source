@@ -70,6 +70,9 @@ public:
     // APVTS 公开，便于宿主/测试直接访问参数
     juce::AudioProcessorValueTreeState apvts;
 
+    // 测试用只读访问：暴露 45 参数 → HostParams 的映射结果（不参与 DSP）
+    anchor::snapshot::HostParams readHostParamsForTest() const { return readHostParams(); }
+
 private:
     // 从 APVTS 读 45 参数 → HostParams（choice 读索引）
     anchor::snapshot::HostParams readHostParams() const;
@@ -92,6 +95,9 @@ private:
     // 湿声延迟线（phonon 不可用时的 fallback，保留 M6 行为）
     std::vector<float>        wetDelayL, wetDelayR;
     size_t                    wetDelayPos = 0;
+
+    // 湿声输出缓冲：prepareToPlay 预分配，processBlock 内不再堆分配（实时线程零分配）
+    std::vector<float>        wetL_, wetR_;
 
     // M7：真实 phonon binaural 渲染（dlopen libphonon.so，不链接）
     std::unique_ptr<anchor::phonon::PhononLib>        phononLib_;

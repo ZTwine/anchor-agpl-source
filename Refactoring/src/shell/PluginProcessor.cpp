@@ -159,11 +159,13 @@ namespace
         return layout;
     }
 
-    // 按 id 取 float 值（choice/bool 也以 float 形式返回，供 HostParams 用）
+    // 按 id 取真实工程值（float 原始值 / bool 0|1 / choice 索引），供 HostParams 用。
+    // ⚠️ 不能用 AudioProcessorParameter::getValue()：JUCE 该函数返回 0..1 归一化值，
+    //    会把角度、距离、dB、choice 索引全部压成 0..1。APVTS 的 raw 值才是反归一化真实值。
     float param (const juce::AudioProcessorValueTreeState& a, const char* id)
     {
-        if (auto* p = a.getParameter (id))
-            return p->getValue();
+        if (auto* v = a.getRawParameterValue (id))
+            return v->load (std::memory_order_relaxed);
         return 0.0f;
     }
 }
@@ -216,6 +218,11 @@ void ANCHORProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     wetDelayL.assign ((size_t) maxDelay, 0.0f);
     wetDelayR.assign ((size_t) maxDelay, 0.0f);
     wetDelayPos = 0;
+    // 湿声输出缓冲预分配（避免 processBlock 每块构造 AudioBuffer 堆分配）
+    // 预留到 4096，宿主临时给更大块时也不会在音频线程重新分配
+    const int wetCapacity = std::max (samplesPerBlock, 4096);
+    wetL_.assign ((size_t) wetCapacity, 0.0f);
+    wetR_.assign ((size_t) wetCapacity, 0.0f);
     juce::ignoreUnused (samplesPerBlock);
     lastProfile_ = -1;
 
@@ -502,9 +509,15 @@ void ANCHORProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     anchor::spatial::build_direct_params (direct, distance);
 
     // ── 4. 湿声（真实 phonon binaural，fallback 为 makeWetFallback）+ autoGain 平滑 ──
-    juce::AudioBuffer<float> wet (2, n);
-    auto* wetL = wet.getWritePointer (0);
-    auto* wetR = wet.getWritePointer (1);
+    // 使用 prepareToPlay 预分配的成员缓冲（实时线程零堆分配）
+    if ((int) wetL_.size() < n)
+    {
+        // 宿主给了比 prepareToPlay 声明更大的块：罕见兜底，扩容一次后不再分配
+        wetL_.resize ((size_t) n);
+        wetR_.resize ((size_t) n);
+    }
+    auto* wetL = wetL_.data();
+    auto* wetR = wetR_.data();
 
 #if ANCHOR_ENABLE_PHONON
     // hrtfProfile 变化 → setProfile（重建反射 Binaural）
@@ -531,7 +544,7 @@ void ANCHORProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         for (int off = 0; off < n; off += frame)
         {
             const int count = std::min (frame, n - off);
-            float tmpL[128] = {}, tmpR[128] = {};
+            float tmpL[128], tmpR[128];   // render* 写满 frame 个样本，无需预清零
             if (count == frame)
             {
                 if (stereoPath)

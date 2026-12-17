@@ -222,11 +222,17 @@ void SpatialView2D::setFromMouse (const juce::MouseEvent& e)
     // 距离：径向长度，clamp 到有效范围 [0, 50]（超过 50 无额外效果，§1.0）
     float dist = std::sqrt (x * x + z * z);
     dist = juce::jlimit (0.0f, 50.0f, dist);
-    // 靠近中心时方位角无意义，保持原值避免抖动
-    if (std::sqrt (x * x + z * z) > 0.5f)
+    // ⭐ 去抖：值没变就不写回，避免每个鼠标事件触发 APVTS 通知 + 控件附件回写 + 重绘
+    if (std::sqrt (x * x + z * z) > 0.5f && std::fabs (az - readParam (apvts_, "azimuth")) > 0.01f)
         writeParam (apvts_, "azimuth", az);
-    writeParam (apvts_, "sourceDistance", dist);
-    refreshFromParams();
+    if (std::fabs (dist - readParam (apvts_, "sourceDistance")) > 0.001f)
+        writeParam (apvts_, "sourceDistance", dist);
+    // 直接用本次计算结果更新缓存并重绘（不再重复读参数、不再二次 repaint）
+    lastAz_   = readParam (apvts_, "azimuth");
+    lastEl_   = readParam (apvts_, "elevation");
+    lastDist_ = readParam (apvts_, "sourceDistance");
+    updateSourcePoint();
+    repaint();
 }
 
 void SpatialView2D::mouseDown (const juce::MouseEvent& e)
@@ -251,8 +257,13 @@ void SpatialView2D::mouseWheelMove (const juce::MouseEvent&,
     // 滚轮调仰角（俯视图 x/z 平面无法表达 y，用滚轮独立控制）
     float el = readParam (apvts_, "elevation");
     el = juce::jlimit (-90.0f, 90.0f, el - wheel.deltaY * 30.0f);
-    writeParam (apvts_, "elevation", el);
-    refreshFromParams();
+    if (std::fabs (el - readParam (apvts_, "elevation")) > 0.01f)
+        writeParam (apvts_, "elevation", el);
+    lastAz_   = readParam (apvts_, "azimuth");
+    lastEl_   = readParam (apvts_, "elevation");
+    lastDist_ = readParam (apvts_, "sourceDistance");
+    updateSourcePoint();
+    repaint();
 }
 
 void SpatialView2D::mouseDoubleClick (const juce::MouseEvent&)
@@ -260,7 +271,9 @@ void SpatialView2D::mouseDoubleClick (const juce::MouseEvent&)
     writeParam (apvts_, "azimuth", 0.0f);
     writeParam (apvts_, "elevation", 0.0f);
     writeParam (apvts_, "sourceDistance", 1.0f);
-    refreshFromParams();
+    lastAz_ = 0.0f; lastEl_ = 0.0f; lastDist_ = 1.0f;
+    updateSourcePoint();
+    repaint();
 }
 
 //==============================================================================

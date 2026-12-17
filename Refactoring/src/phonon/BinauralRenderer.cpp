@@ -121,7 +121,15 @@ bool BinauralRenderer::init(PhononLib& lib, int sampleRate, const std::string& s
         error_ = "HRTF/Binaural init failed: " + session_->error();
         return false;
     }
-    if (!session_->create_reflection_binaural(profile_) || !session_->reflectionBinaural())
+    // 每个已加载 profile 各建一个反射 Binaural（一次性），之后切换 profile 不再重建对象
+    bool reflAny = false;
+    for (int slot = 0; slot < Session::kNumProfiles; ++slot)
+    {
+        if (!session_->hrtf(slot)) continue;
+        if (session_->create_reflection_binaural(slot))
+            reflAny = true;
+    }
+    if (!reflAny || !session_->reflectionBinauralFor(profile_))
     {
         error_ = "reflection Binaural init failed: " + session_->error();
         return false;
@@ -142,9 +150,11 @@ bool BinauralRenderer::init(PhononLib& lib, int sampleRate, const std::string& s
 void BinauralRenderer::setProfile(int p)
 {
     if (!session_ || !session_->ok()) return;
-    profile_ = std::max(0, std::min(Session::kNumProfiles - 1, p));
-    // 反射 Binaural 复用当前 profile 的 HRTF → 必须重建
-    session_->create_reflection_binaural(profile_);
+    const int clamped = std::max(0, std::min(Session::kNumProfiles - 1, p));
+    // 无效 profile（未加载 HRTF 或无反射槽）保持旧 profile，避免半切换
+    if (!session_->hrtf(clamped) || !session_->reflectionBinauralFor(clamped))
+        return;
+    profile_ = clamped;
 }
 
 void BinauralRenderer::rotateY(float x, float y, float z, float theta,
@@ -230,7 +240,7 @@ void BinauralRenderer::renderStereo(float* wetL, float* wetR,
 
     // 3) 反射 Binaural：单声道 dirR → reflL/reflR，方向 rot(+θ)
     bparams_.direction = IPLVector3{ rx, ry, rz };
-    lib_->BinauralEffectApply(session_->reflectionBinaural(), &bparams_, &reflIn, &reflOut);
+    lib_->BinauralEffectApply(session_->reflectionBinauralFor(profile_), &bparams_, &reflIn, &reflOut);
 
     // 4) 25% 混合
     for (int i = 0; i < n; ++i)

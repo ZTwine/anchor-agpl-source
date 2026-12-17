@@ -100,8 +100,7 @@ int main()
         CHECK (dlr > 1e-4f);
     }
 
-    GROUP("4 · direction 旋转：不同 azSmooth 输出不同（θ=(az*40+8)°）");
-    {
+    GROUP("4 · direction 旋转：不同 azSmooth 输出不同（θ=(az*40+8)°）");    {
         // 用相同的持续正弦输入，分别 azSmooth=0 和 0.75，输出应明显不同。
         // 每次新建 renderer，避免 effect 内部状态串扰。
         float inL[128] = {}, inR[128] = {};
@@ -128,6 +127,39 @@ int main()
             diff += fabsf (bL[i] - aL[i]) + fabsf (bR[i] - aR[i]);
         std::printf("  sum|a-b|=%.6f\n", diff);
         CHECK (diff > 1e-4f);
+    }
+
+    GROUP("5 · setProfile 只切槽（不重建对象）+ 仍可渲染");
+    {
+        phonon::BinauralRenderer rp;
+        const bool okInit = rp.init (lib, 48000, sofaDir);
+        CHECK (okInit);
+        if (okInit)
+        {
+            CHECK (rp.profile() == 0);
+            rp.setProfile (1);
+            CHECK (rp.profile() == 1);
+            rp.setProfile (2);
+            CHECK (rp.profile() == 2);
+            // 越界 profile 被 clamp 到合法范围
+            rp.setProfile (99);
+            CHECK (rp.profile() == 2);
+            rp.setProfile (-5);
+            CHECK (rp.profile() == 0);
+
+            // 切到 profile 1 后渲染仍非静音、左右有差异
+            rp.setProfile (1);
+            float inL[128] = {}, inR[128] = {}, wetL[128] = {}, wetR[128] = {};
+            inL[0] = 1.0f; inR[0] = 1.0f;
+            rp.renderStereo (wetL, wetR, inL, inR, direct,
+                             0.7f, 0.0f, -0.7f, 0.0f, 1.0f);
+            const float pl = peak (wetL, n), pr = peak (wetR, n);
+            const float dlr = lrdiff (wetL, wetR, n);
+            std::printf ("  profile1 peakL=%.6f peakR=%.6f |L-R|=%.6f\n", pl, pr, dlr);
+            CHECK (pl > 1e-4f);
+            CHECK (pr > 1e-4f);
+            CHECK (dlr > 1e-4f);
+        }
     }
 
     std::printf("\n════════════════════════════════════\n");
